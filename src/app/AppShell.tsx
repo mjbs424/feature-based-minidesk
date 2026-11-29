@@ -124,6 +124,10 @@ function MobileHeader(themeControl: ReturnType<typeof useTheme>) {
 
 export function AppShell() {
   const themeControl = useTheme();
+  return <AppShellContent themeControl={themeControl} />;
+}
+
+export function AppShellContent({ themeControl }: { themeControl: ReturnType<typeof useTheme> }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const currentPage = pages.find((page) => page.to === pathname)?.label ?? "Page not found";
 

@@ -1,4 +1,5 @@
 import "../src/styles/index.css";
+import { useGlobals } from "storybook/preview-api";
 import { ThemePreview } from "./ThemePreview";
 
 const preview = {
@@ -14,7 +15,19 @@ const preview = {
     },
   },
   initialGlobals: { theme: "light" },
-  decorators: [(Story, context) => <ThemePreview Story={Story} theme={context.globals.theme} />],
+  decorators: [
+    (Story, context) => {
+      const [, updateGlobals] = useGlobals();
+      const theme = context.globals.theme === "dark" ? "dark" : "light";
+      return (
+        <ThemePreview
+          Story={Story}
+          theme={theme}
+          onThemeChange={() => updateGlobals({ theme: theme === "dark" ? "light" : "dark" })}
+        />
+      );
+    },
+  ],
   parameters: {
     a11y: { test: "error" },
     viewport: {

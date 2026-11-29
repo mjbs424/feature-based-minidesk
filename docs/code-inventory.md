@@ -35,18 +35,19 @@ theme examples.
 
 ## App composition and theme (`src/app`)
 
-| Name                                                                        | Purpose                                                                               | Source                                  |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------- |
-| `AppShell`                                                                  | Responsive navigation, workspace bar, theme controls, and route outlet.               | [AppShell.tsx](../src/app/AppShell.tsx) |
-| `Brand`, `ThemeButton`, `NavigationLink`, `NavigationPanel`, `MobileHeader` | Private shell pieces for branding, theme action, navigation, and mobile header.       | [AppShell.tsx](../src/app/AppShell.tsx) |
-| `useTheme`                                                                  | Read, apply, and switch the system-aware light/dark theme.                            | [theme.ts](../src/app/theme.ts)         |
-| `storedTheme`, `systemTheme`, `currentTheme`, `applyTheme`                  | Private helpers for saved preference, OS preference, effective theme, and DOM update. | [theme.ts](../src/app/theme.ts)         |
-| `router`                                                                    | TanStack Router instance built from the generated route tree.                         | [router.tsx](../src/app/router.tsx)     |
-| `queryClient` and bootstrap                                                 | One Query client, providers, and React mount.                                         | [main.tsx](../src/app/main.tsx)         |
+| Name                                                                        | Purpose                                                                               | Source                                   |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `AppShell`, `AppShellContent`                                               | Production shell theme binding and reusable shell view.                               | [AppShell.tsx](../src/app/AppShell.tsx)  |
+| `Brand`, `ThemeButton`, `NavigationLink`, `NavigationPanel`, `MobileHeader` | Private shell pieces for branding, theme action, navigation, and mobile header.       | [AppShell.tsx](../src/app/AppShell.tsx)  |
+| `useTheme`                                                                  | Read, apply, and switch the system-aware light/dark theme.                            | [theme.ts](../src/app/theme.ts)          |
+| `theme-init.js`                                                             | Apply the saved or system theme before the app renders.                               | [theme-init.js](../public/theme-init.js) |
+| `storedTheme`, `systemTheme`, `currentTheme`, `applyTheme`                  | Private helpers for saved preference, OS preference, effective theme, and DOM update. | [theme.ts](../src/app/theme.ts)          |
+| `router`                                                                    | TanStack Router instance built from the generated route tree.                         | [router.tsx](../src/app/router.tsx)      |
+| `queryClient` and bootstrap                                                 | One Query client, providers, and React mount.                                         | [main.tsx](../src/app/main.tsx)          |
 
 The [shell stories](../src/app/AppShell.stories.tsx) show desktop/mobile and
-light/dark examples. The short script in [index.html](../index.html) applies
-the saved or system theme before React renders.
+light/dark examples. [index.html](../index.html) loads the short theme script
+before React renders.
 
 ## Routes and feature pages
 
@@ -71,7 +72,8 @@ exist in the frontend yet. Add them only with a real feature operation.
 | Generated SDK functions and types | Typed API operations and models; inspect the entry point for current names. | [index.ts](../src/shared/api/generated/index.ts)               |
 | `cn`                              | Installed class-name merger used by UI primitives.                          | `cn` package; there is no local `src/shared/lib/utils` module. |
 | Global tokens and Tailwind entry  | Shared light/dark semantic colors and base styles.                          | [index.css](../src/styles/index.css)                           |
-| `ThemePreview`                    | Storybook-only light/dark story decorator.                                  | [ThemePreview.jsx](../.storybook/ThemePreview.jsx)             |
+| `ThemePreview`                    | Storybook light/dark decorator and root theme synchronization.              | [ThemePreview.jsx](../.storybook/ThemePreview.jsx)             |
+| `StoryThemeContext`               | Shares the Storybook toolbar theme with the shell story control.            | [StoryThemeContext.ts](../src/app/StoryThemeContext.ts)        |
 
 Generated SDK operations are available but no feature page calls them yet:
 
