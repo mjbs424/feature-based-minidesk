@@ -1,7 +1,8 @@
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { createRootRoute } from "@tanstack/react-router";
+import { AppShell } from "../app/AppShell.tsx";
 import { NotFoundPage } from "../features/not-found/NotFoundPage.tsx";
 
 export const Route = createRootRoute({
-  component: Outlet,
+  component: AppShell,
   notFoundComponent: NotFoundPage,
 });

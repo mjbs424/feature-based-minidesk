@@ -69,6 +69,8 @@
   --sidebar-border: #d9d5dd;
 
   --sidebar-ring: #007f67;
+  --surface-shadow: 0 8px 28px rgb(30 23 42 / 6%), 0 2px 8px rgb(30 23 42 / 3%);
+  --surface-shadow-strong: 0 14px 40px rgb(30 23 42 / 8%), 0 3px 10px rgb(30 23 42 / 4%);
 }
 
 @theme inline {
@@ -147,6 +149,8 @@
   --sidebar-accent-foreground: #f8f4fc;
   --sidebar-border: #574a61;
   --sidebar-ring: #d875fa;
+  --surface-shadow: 0 10px 32px rgb(10 6 16 / 28%), 0 2px 8px rgb(10 6 16 / 16%);
+  --surface-shadow-strong: 0 16px 44px rgb(10 6 16 / 38%), 0 4px 12px rgb(10 6 16 / 20%);
 }
 
 @layer base {
