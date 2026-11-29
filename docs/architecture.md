@@ -19,13 +19,14 @@ src/
       lib/                      # Feature-specific utilities, when needed
   shared/
     api/                       # Generated HTTP client, SDK, and OpenAPI types
-    ui/                        # Reusable, domain-neutral components when needed
+    ui/                        # Reusable UI primitives, including shadcn components
+    components/                # Shared compositions built from UI primitives
     lib/                       # Domain-neutral utilities
     config/                    # Shared configuration
     assets/                    # Shared static assets
   i18n/                        # Shared localization infrastructure, when needed
   styles/                      # Global styles and tokens
-tests/                         # Cross-feature and browser tests (T07–T14)
+tests/                         # Cross-feature and browser tests
 public/                        # Assets copied unchanged by the build
 ```
 
@@ -34,20 +35,13 @@ directory is for flows that span features or run in a browser.
 
 ## UI foundation
 
-Tailwind CSS is integrated through the Vite plugin. Semantic shadcn/ui theme
-tokens live in `src/styles/index.css`; palette and theme behavior are specified
-in [design.md](design.md). `components.json` directs
-generated, domain-neutral UI components to `src/shared/ui`. Add each component
-when a real page needs it; keep feature-
-specific composition and behavior inside the owning feature. Review generated
-components for accessibility in their actual use, including keyboard behavior,
-labels, focus states, and contrast.
-
-Before creating a shared component or variant, inspect `src/shared/ui`, `components.json`, and Storybook stories when available. Reuse its existing API where it meets the approved design. Extend the component when a real requirement differs; document its variants in stories when Storybook is available, or in the relevant existing feature spec or UI guide until then. The common route shell belongs to `src/app`; feature pages should use it through the router, not duplicate its navigation.
-
-The planned page appearances are documented in [design.md](design.md) and the
-reference images in `public/`. The current coming-soon pages are not the final
-visual implementation.
+Keep reusable UI primitives in `src/shared/ui`, domain-neutral compositions in
+`src/shared/components`, and feature-specific UI in its owning feature. The
+common route shell belongs to `src/app`; `src/routes/__root.tsx` connects it to
+the router outlet. Feature pages do not duplicate shell navigation. The import
+boundary permits route adapters to import app composition for this connection.
+See [UI development](ui.md) for component selection, tooling, and verification;
+see [design.md](design.md) for visual direction.
 
 ## Ownership and naming
 
@@ -70,7 +64,7 @@ forbidden even if both features happen to use the same data shape.
 ## Route contract
 
 TanStack Router uses file-based routing. `src/routes/__root.tsx` supplies the
-outlet and the not-found feature; `src/routes/index.tsx` connects `/` to the
+app shell, its outlet, and the not-found feature; `src/routes/index.tsx` connects `/` to the
 To-do feature. The Vite plugin generates `src/routes/routeTree.gen.ts`,
 which should be committed so TypeScript checks can run before a build. Do not
 edit the generated file. `src/app/router.tsx` creates the router and `src/app/main.tsx`
@@ -85,8 +79,8 @@ page's behavior.
 
 URLs use lowercase kebab-case segments; stable identifiers go in path parameters
 and transient view state may go in search parameters. The current routes are
-`/` for To-do, `/expenses`, `/focus`, and `/real-user-monitoring`. They show
-coming-soon pages until their feature specifications define behavior. The plugin
+`/` for To-do, `/expenses`, `/focus`, and `/real-user-monitoring`. They share
+the app shell and show coming-soon content until their feature specifications define behavior. The plugin
 is enabled for automatic route code splitting. Vite+ Oxfmt excludes the generated
 route tree through `fmt.ignorePatterns` in `vite.config.ts` because the router
 plugin owns that file's formatting. The Vercel Build Output API checks static files before

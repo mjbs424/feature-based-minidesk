@@ -76,7 +76,7 @@ export default defineConfig({
             {
               from: { element: { type: "routes" } },
               allow: {
-                to: { element: { type: ["routes", "feature", "shared", "i18n", "styles"] } },
+                to: { element: { type: ["app", "routes", "feature", "shared", "i18n", "styles"] } },
               },
             },
             {

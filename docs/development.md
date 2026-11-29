@@ -19,6 +19,8 @@ This guide owns development commands, check coverage, CI, and deployment. For an
 | `pnpm run api:check`                      | Run the generator and fail on stale OpenAPI or generated code; CI runs this after install. |
 | `node .github/scripts/security-audit.mjs` | Check high and critical dependency advisories against the repository's exception policy.   |
 | `vp run preview`                          | Preview a local production build.                                                          |
+| `pnpm run storybook`                      | Browse shared component variants, themes, and viewport states locally.                     |
+| `pnpm run storybook:build`                | Verify the static Storybook bundle; output is ignored in `storybook-static/`.              |
 
 `vp run audit` and `security-audit.mjs` serve different purposes. The security script reads the `pnpm audit` report and the exception map. `vp test` is Vite+'s built-in test command, not the current `node --test` script. Use `vp run test`. The UI testing level and framework are not yet chosen. Likewise, use `vp run build` to include the project's TypeScript build step. CI currently invokes equivalent pnpm commands from its workflow; this guide uses `vp` for local development.
 
@@ -28,7 +30,7 @@ When a script or command changes, audit this command list and the affected check
 
 ## Check coverage
 
-For full local verification, run `pnpm run api:check`, `vp check`, `vp run test`, `vp run build`, `pnpm run package:vercel`, `vp run audit`, and `vp run doctor`. Run the security audit script when dependencies change. Inspect reports; Fallow's configured audit does not automatically gate every kind of finding.
+For full local verification, run `pnpm run api:check`, `vp check`, `vp run test`, `vp run build`, `pnpm run package:vercel`, `vp run audit`, and `vp run doctor`. Run `pnpm run storybook:build` when stories or shared UI change, and the security audit script when dependencies change. Inspect reports; Fallow's configured audit does not automatically gate every kind of finding.
 
 The bundle-size check measures built JavaScript and CSS, not every static asset. The current Lighthouse check visits only the root To-do route, so it does not establish performance coverage for the other feature routes. Interpret both reports within these limits.
 
@@ -51,4 +53,4 @@ Pull requests from this repository and static-only fork pull requests deploy aut
 
 `.github/audit-exceptions.json` maps package names to temporary reasons and is currently empty. Add an exception only after reviewing the specific advisory and documenting the reason. Because exceptions are keyed by package name, each one applies to every high or critical advisory for that package, including advisories discovered later. Reviewers must monitor all advisories for excepted packages. An unexcepted high or critical advisory blocks the check; an excepted one remains a warning. The security script also highlights an available patch. Remove exceptions after fixing the affected dependency.
 
-Dependency Review is report-only. For a real leaked secret, revoke or rotate it and address its presence in Git history. CodeQL runs on pull requests and `main`. Later security decisions tracked in T21 and T26 are outside this guide's current workflow.
+Dependency Review is report-only. For a real leaked secret, revoke or rotate it and address its presence in Git history. CodeQL runs on pull requests and `main`. Later security decisions are outside this guide's current workflow.

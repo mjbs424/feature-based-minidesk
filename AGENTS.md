@@ -10,7 +10,7 @@ Read the request, current diff, and any approved task or feature spec. Select th
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Product behavior                                                  | [Product](docs/product.md)                                                                                                   |
 | New feature or assigned phase                                     | [Feature delivery map](docs/feature-delivery.md), [planning skill](.agents/skills/minidesk-feature-planning/SKILL.md)        |
-| Feature UI                                                        | [Design rules and visual references](docs/design.md)                                                                         |
+| Feature UI                                                        | [Design rules and visual references](docs/design.md), [UI development](docs/ui.md)                                           |
 | Commissioned visual direction or UI redesign                      | [Agent tooling](docs/agent-tooling.md) and the [Anthropic frontend-design skill](.agents/skills/frontend-design/SKILL.md)    |
 | Web UI, CSS, browser APIs                                         | [Modern Web Guidance policy](docs/modern-web-guidance.md) and [installed skill](.agents/skills/modern-web-guidance/SKILL.md) |
 | React performance, component composition, or Vercel cost analysis | [Vercel skill policy](docs/vercel-agent-skills.md) and the matching installed skill                                          |

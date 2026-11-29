@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      let saved;
+      try {
+        saved = localStorage.getItem("minidesk-theme");
+      } catch {}
+      const dark =
+        saved === "dark" ||
+        (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+      document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "light";
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>feature-based-minidesk</title>
   </head>

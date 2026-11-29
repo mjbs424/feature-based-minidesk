@@ -53,6 +53,6 @@ Create actual files only when a real remote operation exists. The example paths 
 | Runtime request/response validation strategy                          | Backend validates writes; frontend uses generated compile-time types and contract checks, without blanket response parsing.                                   |
 | Authentication and authorization behavior                             | MiniDesk is public with no accounts; future projects are outside this contract.                                                                               |
 | Feature cache policy, query keys, invalidation, and mutation handling | Query infrastructure is installed; concrete values and relationships wait for the first real API operation.                                                   |
-| Mock and sample data strategy                                         | Not chosen; T09 may evaluate MSW after a data contract exists.                                                                                                |
+| Mock and sample data strategy                                         | Not chosen; evaluate MSW after a data contract exists.                                                                                                        |
 
 When a task needs an unsettled decision, record the answer in this document and the owning feature spec before implementing dependent behavior. Do not turn a research suggestion into a contract by implication.
