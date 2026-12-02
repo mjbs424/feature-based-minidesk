@@ -12,6 +12,11 @@ For a new task, use the assigned checkout and verify that its current HEAD is ba
 
 Never use another ongoing task's checkout. For an ongoing task, including review responses, bug fixes, and follow-up work, stay on its existing branch and worktree. Never create or switch to another branch or worktree for that task. The user provides directories for concurrent tasks and assigns their work. Coordinate shared-file changes. Do not infer approval for a different task or an undecided architecture choice from research.
 
+Resolve PR deployment/check failures within the PR's delivery path. Do not propose
+direct writes, bootstrap patches or prerequisite merges into `main` as the default
+fix. Build, deploy and verify the same checked commit using the environment's
+own credentials; the owning delivery rules are in [development.md](development.md#ci-and-deployment).
+
 Keep React components focused on one responsibility. Extract independently meaningful UI states, list rows, controls, and form sections into feature-owned components when a page or form accumulates unrelated rendering and state. Keep data coordination in hooks or page composition; avoid moving complexity into a large component with a new name. Add or update Storybook stories for new shared controls and feature states in the same UI task, including relevant theme and viewport variants. Record a deliberate exception when a story cannot run with the current setup.
 
 Avoid a single feature controller that owns filters, editor state, remote data,

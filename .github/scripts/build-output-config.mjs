@@ -15,8 +15,7 @@ const legacyBuildOutputConfig = {
   ],
 };
 
-// The trusted deploy workflow runs from main while PR artifacts can use either
-// the existing static shape or the MiniDesk Function shape.
+// Supported static and MiniDesk Function Build Output API configurations.
 export const staticBuildOutputConfig = {
   ...legacyBuildOutputConfig,
   routes: [
@@ -25,8 +24,6 @@ export const staticBuildOutputConfig = {
     { src: "/(.*)", dest: "/index.html" },
   ],
 };
-// Keep this export static until the trusted main deployment has been upgraded.
-// The existing main CI packaging script imports it directly.
 export const secureBuildOutputConfig = staticBuildOutputConfig;
 
 // Send only MiniDesk API paths to the Function, then serve static files and SPA routes.

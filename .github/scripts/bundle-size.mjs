@@ -186,7 +186,9 @@ function summary(rows, sha) {
 async function check(env, manifest) {
   try {
     const config = JSON.parse(await readFile("bundle/bundle-size.json", "utf8"));
-    const trusted = JSON.parse(await readFile(".github/bundle-size.json", "utf8"));
+    const trusted = JSON.parse(
+      await readFile(env.TRUSTED_BUNDLE_LIMITS ?? ".github/bundle-size.json", "utf8"),
+    );
     const rows = await measureBundles("bundle/.vercel/output/static", config);
     enforceTrustedLimits(rows, trusted);
     const result = summary(rows, manifest.sha);
@@ -217,13 +219,13 @@ async function main() {
   if (manifest.event !== "pull_request") throw new Error("Bundle status requires a PR artifact");
   const action = process.argv[2];
   if (action === "pending")
-    return report(env, manifest, "pending", "Waiting for preview deployment and asset sizes");
+    return report(env, manifest, "pending", "Measuring checked build asset sizes");
   if (action === "failed")
     return report(
       env,
       manifest,
       "failure",
-      "Preview or bundle size check failed; open workflow logs",
+      "Bundle size check could not complete; open workflow logs",
     );
   if (action === "check") return check(env, manifest);
   throw new Error("Expected pending, check or failed");

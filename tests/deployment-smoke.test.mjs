@@ -104,6 +104,21 @@ void test("production smoke waits for the public alias to serve the MiniDesk API
   assert.equal(pauses, 1);
 });
 
+void test("both deployment events smoke-check categories without requesting demo", async () => {
+  for (const event of ["pull_request", "push"]) {
+    const seen = [];
+    const request = async (target) => {
+      seen.push(target.pathname);
+      return fixtureResponse(target);
+    };
+    const target = smokeTarget(event, url);
+    if (event === "push") await smokeProductionDeployment(target, request, async () => {});
+    else await smokeDeployment(target, "fixture-secret", request);
+    assert.ok(seen.includes(apiPath));
+    assert.ok(!seen.includes("/api/minidesk/v1/demo"));
+  }
+});
+
 void test("production smoke still fails when the API never becomes valid", async () => {
   let apiRequests = 0;
   let pauses = 0;
@@ -187,11 +202,11 @@ void test("rejects a missing dynamically imported route chunk", async () => {
         return new Response(html, { headers: { "content-type": "text/html" } });
       }
       if (target.pathname === "/assets/app-123.js") {
-        return new Response('import("./routes-123.js")', {
+        return new Response('import("./controls~index~ToDoUpsert-123.js")', {
           headers: { "content-type": "text/javascript" },
         });
       }
-      if (target.pathname === "/assets/routes-123.js") {
+      if (target.pathname === "/assets/controls~index~ToDoUpsert-123.js") {
         return new Response("fallback", { headers: { "content-type": "text/html" } });
       }
       return new Response("asset", { headers: { "content-type": "text/css" } });

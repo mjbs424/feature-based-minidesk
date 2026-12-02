@@ -12,21 +12,29 @@ export function summarizeLighthouse(results, previewUrl) {
   const expected = new URL(previewUrl);
   const scores = Object.fromEntries(categories.map((name) => [name, []]));
   for (const result of results) {
-    if (
-      new URL(result.finalDisplayedUrl ?? result.finalUrl).origin !== expected.origin ||
-      result.runtimeError
-    )
-      throw new Error("Lighthouse did not measure the preview page");
+    validateMeasuredPage(result, expected);
     for (const name of categories) {
-      const score = result.categories?.[name]?.score;
-      if (typeof score !== "number" || score < 0 || score > 1)
-        throw new Error(`Missing Lighthouse score: ${name}`);
-      scores[name].push(score);
+      scores[name].push(readCategoryScore(result, name));
     }
   }
   return Object.fromEntries(
     categories.map((name) => [name, Math.round(scores[name].sort((a, b) => a - b)[1] * 100)]),
   );
+}
+
+function validateMeasuredPage(result, expected) {
+  if (
+    new URL(result.finalDisplayedUrl ?? result.finalUrl).origin !== expected.origin ||
+    result.runtimeError
+  )
+    throw new Error("Lighthouse did not measure the preview page");
+}
+
+function readCategoryScore(result, name) {
+  const score = result.categories?.[name]?.score;
+  if (typeof score !== "number" || score < 0 || score > 1)
+    throw new Error(`Missing Lighthouse score: ${name}`);
+  return score;
 }
 
 export function evaluateLighthouse(scores, proposed, trusted) {
@@ -65,7 +73,12 @@ async function check(env, manifest, onStatusPublished) {
     throw new Error("Invalid preview URL");
   const scores = await loadScores(env.PREVIEW_URL);
   const proposed = JSON.parse(await readFile("bundle/lighthouse-thresholds.json", "utf8"));
-  const trusted = JSON.parse(await readFile(".github/lighthouse-thresholds.json", "utf8"));
+  const trusted = JSON.parse(
+    await readFile(
+      env.TRUSTED_LIGHTHOUSE_THRESHOLDS ?? ".github/lighthouse-thresholds.json",
+      "utf8",
+    ),
+  );
   const results = evaluateLighthouse(scores, proposed, trusted);
   const failed = results.filter((row) => !row.passed);
   const rows = results

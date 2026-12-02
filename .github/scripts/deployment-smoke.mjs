@@ -69,7 +69,7 @@ async function checkAsset(asset, origin, secret, request) {
 
 function referencedBuildAssets(javascript, base) {
   return [
-    ...javascript.matchAll(/["'`]((?:\.\/|\/)?(?:assets\/)?[A-Za-z0-9_-]+\.(?:js|css))["'`]/g),
+    ...javascript.matchAll(/["'`]((?:\.\/|\/)?(?:assets\/)?[A-Za-z0-9_~-]+\.(?:js|css))["'`]/g),
   ].map(
     ([, reference]) => new URL(reference.startsWith("assets/") ? `/${reference}` : reference, base),
   );

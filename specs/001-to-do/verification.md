@@ -9,8 +9,8 @@ below; complete browser acceptance and remote merge readiness remain pending.
 | Check                                                                                  | Result and limit                                                                                                                                                                                                            |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm run api:check`                                                                   | Passed on 2026-12-03. OpenAPI and generated client artifacts match.                                                                                                                                                         |
-| `pnpm exec vp run test`                                                                | 54 existing Node tests passed. These cover existing server/tooling behavior, not complete To-do browser journeys.                                                                                                           |
-| `pnpm run test:to-do`                                                                  | 32 Storybook browser interaction/accessibility tests passed across Edit, Section, Row and CategoryField. V8 coverage: 91.08% statements, 84.83% branches, 92.59% functions and 98.19% lines for these four component files. |
+| `pnpm exec vp run test`                                                                | 59 Node tests passed. These cover existing server/tooling behavior, not complete To-do browser journeys.                                                                                                                    |
+| `pnpm run test:to-do`                                                                  | 32 Storybook browser interaction/accessibility tests passed across Edit, Section, Row and CategoryField. V8 coverage: 91.08% statements, 85.08% branches, 92.59% functions and 98.19% lines for these four component files. |
 | `pnpm exec vp run build`                                                               | Passed on 2026-12-03, including TypeScript. The shared form is a separate lazy chunk.                                                                                                                                       |
 | `pnpm run package:vercel`                                                              | Passed after that build. Local artifact packaging does not prove deployment.                                                                                                                                                |
 | `pnpm exec vp check <tracked files>`                                                   | Passed for versioned project files. A local root-wide check also scans 13 untracked research documents with formatting differences.                                                                                         |
@@ -50,6 +50,19 @@ The dependency audit passed on 2026-12-03 with no high or critical advisories
 after updating the transitive `cross-spawn` dependency to 7.1.2.
 
 ## Remaining verification
+
+Delivery uses a same-run reusable workflow for Preview and production, with smoke
+enabled for both and bundle-size isolated from deployment failures. Local tests
+exercise event gates, separate secret mappings, artifact commit matching and
+both smoke targets. The revised workflows still require a remote run against
+the submitted commit; no live deployment result is claimed.
+
+The current application build passes the unchanged Brotli budgets for all 42
+JavaScript/CSS files. Both smoke paths traversed 41 built assets with a mocked
+category API. A headless Chrome check served the built application locally,
+opened the lazy Add form and category control, then navigated to Expenses without
+runtime errors. It also verified that calendar chunks were not requested before
+opening the form. These checks do not establish deployed API/database health.
 
 - Stage and verify the exact intended changes before claiming commit readiness;
   local untracked research documents are outside the submitted file set.

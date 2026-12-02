@@ -35,6 +35,13 @@ For full local verification, run `pnpm run api:check`, `vp check`, `vp run test`
 
 The bundle-size check measures built JavaScript and CSS, not every static asset. The current Lighthouse check visits only the root To-do route, so it does not establish performance coverage for the other feature routes. Interpret both reports within these limits.
 
+The application build groups heavy dependencies by responsibility (React runtime,
+calendar, schema, controls, forms, positioning, query and router). Entry-aware
+groups keep lazy-only dependencies with their consumers; strict execution order
+preserves initialization across chunks. The group size target is measured before
+minification and is separate from the Brotli budgets. The React runtime retains
+the `assets/index.js` budget key; all other chunks use the existing per-file limit.
+
 The deployment smoke test requests `/`, an unknown deep link, `/favicon.svg`, `/api/minidesk/v1/task-categories`, and the entry JavaScript and CSS. It follows local JS/CSS references in built JavaScript to check route chunks too. It checks the API's category response shape and no-store header, plus content types and security headers; browser rendering of the 404 page still needs a separate check.
 
 The rationale for the Size Limit file-budget check is recorded in [ADR 0001](decisions/0001-use-size-limit-for-built-asset-budgets.md).
@@ -58,7 +65,36 @@ The pre-commit hook runs React Doctor on staged files, `vp staged --hide-unstage
 
 CI runs for pull requests and pushes to `main`. It installs from the lockfile, checks OpenAPI generation before other project checks, then runs the dependency security audit, `vp check`, tests, Fallow, React Doctor, and the build. The verified build is uploaded as an artifact; the deployment workflow uses that artifact rather than rebuilding pull request code.
 
-Pull requests from this repository and static-only fork pull requests deploy automatically to the shared Vercel Preview project. Fork pull requests containing a Function still run CI and bundle size checks, but the trusted deploy script skips their deployment to keep untrusted server code away from shared Preview credentials and database access. Preview and Lighthouse statuses explicitly report that skip without claiming a deployment URL. A Function Preview from a fork requires a separate isolated project and credentials before automatic deployment can be supported. Deployed previews receive smoke, bundle size, and Lighthouse checks. After merge, a push to `main` follows the same build and checks before production deployment. Check the deployment URL and status in GitHub Actions and the pull request.
+`MiniDesk CI` calls the local reusable deployment workflow after `Checks` passes.
+The caller and every deployment/check job use the same `github.sha`, including
+GitHub's checked PR merge commit. The artifact's build SHA, PR head and PR number
+must match the run. Scripts and the artifact come from that run; changing an API
+contract does not require a separate deployment-script update on `main`.
+Bundle and Lighthouse budgets are read as JSON data from the accepted `main`
+policy so a PR cannot silently relax its own limits. Those reads do not execute
+code from another revision.
+
+The Preview caller runs only for PRs from this repository and passes only the
+Preview Vercel token, project ID and protection bypass secret. The production
+caller runs only for pushes to `main` and passes the production token/project ID.
+Neither caller inherits all secrets. Fork PRs run checks without deployment
+credentials; automatic deployment of fork code is outside this setup. Database
+and Vercel environment configuration belong to [backend operation](backend.md).
+
+After deployment, a separate smoke job runs for both Preview and production.
+Preview checks its exact deployment URL with the Preview protection bypass;
+production checks the public production domain with bounded alias-readiness
+retries. A smoke failure fails its own job. The Preview deployment status reports
+deployment success separately from smoke, bundle-size and Lighthouse results.
+Bundle-size runs independently of deployment and smoke; Lighthouse waits only
+for a successful Preview deployment. Each check can report its actual result
+without being skipped because another independent check failed.
+
+The workflow name identifies this same-run pipeline so an existing listener for
+the former workflow name does not start a duplicate deployment during migration.
+Preview cleanup on PR closure remains a separate trusted operation and never
+executes PR code. Verify CI, smoke, Preview, bundle-size and Lighthouse results
+on the submitted commit before merging.
 
 ## Dependency exceptions and security findings
 
