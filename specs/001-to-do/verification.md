@@ -24,7 +24,7 @@ transport. It covers loading, read errors/retry, empty and filtered lists,
 pagination/deduplication, row updates, edit save/delete, mutation failures and
 server field errors. Local execution used installed Chrome through
 `.env.test.local`; Playwright's Chromium download timed out. CI is configured to
-install the pinned Chromium headless shell and run the same suite before Fallow;
+use its installed Chrome with a five-minute timeout and run the same suite before Fallow;
 that remote run remains unverified. The remaining stories are outside this
 targeted test selection.
 

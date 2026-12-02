@@ -44,8 +44,11 @@ jobs:
         timeout-minutes: 5
       - run: pnpm exec vp check
       - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium --only-shell
-      - run: pnpm run test:to-do
+      - name: Test To-do in installed Chrome
+        run: pnpm run test:to-do
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
       - run: pnpm run audit
         timeout-minutes: 5
       - run: pnpm run doctor

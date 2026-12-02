@@ -44,6 +44,11 @@ for measured CRAP scores. Generate fresh coverage with `pnpm run test:to-do` bef
 a standalone audit. The pre-commit hook and CI run this suite before Fallow.
 Generated reports stay ignored under `coverage/`.
 
+CI runs the browser suite with the runner's installed Chrome using
+`PLAYWRIGHT_CHANNEL=chrome`, avoiding Playwright browser/system-dependency
+installation. That step has a five-minute timeout. The browser version follows
+the GitHub runner image; local runs can use the pinned Playwright Chromium.
+
 Fallow ignores the TypeScript import resolver's unused-dependency warning because Oxlint loads that package by its `typescript` resolver name from configuration.
 The generated Hey API client, SDK, and types are excluded from Fallow, React Doctor, and Vite+ formatting and lint checks because they are tool output; `api:check` verifies their exact regeneration. Add a feature endpoint when the first real remote operation is implemented.
 

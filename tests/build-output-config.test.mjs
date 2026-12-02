@@ -13,6 +13,10 @@ void test("rejects the old build output without security headers", () => {
 
 void test("accepts only the intended security headers on the new build output", () => {
   assert.equal(assertTrustedBuildOutputConfig(miniDeskBuildOutputConfig), "minidesk");
+  assert.match(
+    miniDeskBuildOutputConfig.routes[0].headers["Content-Security-Policy"],
+    /connect-src 'self';/,
+  );
 
   const altered = structuredClone(miniDeskBuildOutputConfig);
   altered.routes[0].headers["Content-Security-Policy"] = "default-src *";

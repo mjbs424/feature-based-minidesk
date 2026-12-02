@@ -19,7 +19,8 @@ The suite uses local response fixtures and requires no backend or database crede
 An installed Chrome can be selected by adding `PLAYWRIGHT_CHANNEL=chrome` to the
 Git-ignored `.env.test.local`, or setting `$env:PLAYWRIGHT_CHANNEL="chrome"` in
 PowerShell. The default uses Playwright's pinned Chromium
-headless shell; CI installs that browser. Runtime commands and coverage ownership
+headless shell. CI selects the runner's installed Chrome to avoid browser and
+system-dependency downloads. Runtime commands and coverage ownership
 are documented in [development](development.md).
 
 ## MiniDesk database environment
