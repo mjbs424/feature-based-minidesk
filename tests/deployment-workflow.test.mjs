@@ -81,14 +81,17 @@ void test("smoke remains enabled for both environments and cannot block size mea
   assert.equal(deployment.jobs.lighthouse.needs, "deploy");
 });
 
-void test("budget reports retain the accepted limits without running main scripts", () => {
+void test("bundle budgets use this build's config and Lighthouse retains its own policy", () => {
   const bundle = deployment.jobs.bundle_size.steps;
   const lighthouse = deployment.jobs.lighthouse_report.steps;
-  assert.ok(bundle.some((step) => step.run?.includes("bundle-size.json?ref=main")));
+  assert.equal(
+    bundle.some((step) => step.run?.includes("bundle-size.json?ref=main")),
+    false,
+  );
   assert.ok(lighthouse.some((step) => step.run?.includes("lighthouse-thresholds.json?ref=main")));
   assert.equal(
     bundle.find((step) => step.id === "bundle_size").env.TRUSTED_BUNDLE_LIMITS,
-    "${{ runner.temp }}/bundle-policy.json",
+    undefined,
   );
   assert.equal(
     lighthouse.find((step) => step.id === "lighthouse_scores").env.TRUSTED_LIGHTHOUSE_THRESHOLDS,

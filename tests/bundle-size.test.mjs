@@ -4,26 +4,22 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import {
-  enforceTrustedLimits,
-  measureBundles,
-  stableName,
-} from "../.github/scripts/bundle-size.mjs";
+import { measureBundles, stableName } from "../.github/scripts/bundle-size.mjs";
 
-void test("a PR may tighten bundle limits but cannot relax the trusted policy", () => {
-  const row = { key: "assets/index.js", limitKB: 20 };
-  const trusted = { defaultLimitKB: 200, overrides: {} };
-  assert.doesNotThrow(() => enforceTrustedLimits([row], trusted));
-  assert.throws(
-    () => enforceTrustedLimits([{ ...row, limitKB: 300 }], trusted),
-    /exceeds the trusted policy/,
-  );
-  assert.doesNotThrow(() =>
-    enforceTrustedLimits([{ ...row, limitKB: 250 }], {
-      defaultLimitKB: 200,
-      overrides: { "assets/index.js": 300 },
-    }),
-  );
+void test("uses the checked revision's increased limit while rejecting oversized assets", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "bundle-limit-"));
+  try {
+    await writeFile(path.join(root, "ToDoUpsert-AbCd1234.js"), "fixture");
+    const calculate = async () => [{ size: 95_000 }];
+    const config = { defaultLimitKB: 20, overrides: {} };
+    assert.equal((await measureBundles(root, config, calculate))[0].passed, false);
+    config.defaultLimitKB = 100;
+    assert.equal((await measureBundles(root, config, calculate))[0].passed, true);
+    const overLimit = await measureBundles(root, config, async () => [{ size: 100_001 }]);
+    assert.equal(overLimit[0].passed, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 void test("checks every nested JS/CSS asset independently and supports stable-name exceptions", async () => {

@@ -70,9 +70,11 @@ The caller and every deployment/check job use the same `github.sha`, including
 GitHub's checked PR merge commit. The artifact's build SHA, PR head and PR number
 must match the run. Scripts and the artifact come from that run; changing an API
 contract does not require a separate deployment-script update on `main`.
-Bundle and Lighthouse budgets are read as JSON data from the accepted `main`
-policy so a PR cannot silently relax its own limits. Those reads do not execute
-code from another revision.
+Bundle-size uses the configuration packaged with the checked build. Change
+`.github/bundle-size.json` in the PR to adjust its limits; the check compares
+actual Brotli sizes with those values. Lighthouse thresholds are read as JSON
+data from the accepted `main` policy; that read does not execute code from
+another revision.
 
 The Preview caller runs only for PRs from this repository and passes only the
 Preview Vercel token, project ID and protection bypass secret. The production

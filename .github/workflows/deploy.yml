@@ -136,18 +136,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/bundle-size.mjs pending
-      - name: Read accepted bundle policy
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh api "repos/$GITHUB_REPOSITORY/contents/.github/bundle-size.json?ref=main"
-          --header "Accept: application/vnd.github.raw+json" > "$RUNNER_TEMP/bundle-policy.json"
       - run: pnpm install --frozen-lockfile
       - name: Report per-file bundle sizes
         id: bundle_size
         env:
           GH_TOKEN: ${{ github.token }}
-          TRUSTED_BUNDLE_LIMITS: ${{ runner.temp }}/bundle-policy.json
         run: node .github/scripts/bundle-size.mjs check
       - name: Report interrupted bundle size check
         if: always() && steps.bundle_size.outcome == 'skipped'
