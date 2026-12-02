@@ -7,7 +7,7 @@ process.env.VERCEL_PREVIEW_PROJECT_ID = "prj_preview";
 
 const { removePrDeployments } = await import("../.github/scripts/cleanup.mjs");
 
-test("cleanup removes only old deployments for the requested PR", async (context) => {
+void test("cleanup removes only old deployments for the requested PR", async (context) => {
   const deleted = [];
   const originalFetch = globalThis.fetch;
   context.after(() => {
@@ -43,7 +43,7 @@ test("cleanup removes only old deployments for the requested PR", async (context
   assert.deepEqual(deleted, ["old"]);
 });
 
-test("cleanup rejects a mismatched deployment detail before deleting", async (context) => {
+void test("cleanup rejects a mismatched deployment detail before deleting", async (context) => {
   const originalFetch = globalThis.fetch;
   context.after(() => {
     globalThis.fetch = originalFetch;

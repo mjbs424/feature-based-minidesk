@@ -10,7 +10,7 @@ import {
   stableName,
 } from "../.github/scripts/bundle-size.mjs";
 
-test("a PR may tighten bundle limits but cannot relax the trusted policy", () => {
+void test("a PR may tighten bundle limits but cannot relax the trusted policy", () => {
   const row = { key: "assets/index.js", limitKB: 20 };
   const trusted = { defaultLimitKB: 200, overrides: {} };
   assert.doesNotThrow(() => enforceTrustedLimits([row], trusted));
@@ -26,7 +26,7 @@ test("a PR may tighten bundle limits but cannot relax the trusted policy", () =>
   );
 });
 
-test("checks every nested JS/CSS asset independently and supports stable-name exceptions", async () => {
+void test("checks every nested JS/CSS asset independently and supports stable-name exceptions", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "bundle-size-"));
   try {
     await mkdir(path.join(root, "assets"));
@@ -53,7 +53,7 @@ test("checks every nested JS/CSS asset independently and supports stable-name ex
   }
 });
 
-test("real Size Limit file plugin measures the built file with Brotli", async () => {
+void test("real Size Limit file plugin measures the built file with Brotli", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "bundle-size-"));
   try {
     await writeFile(path.join(root, "entry-AbCd1234.js"), "x".repeat(200_000));
@@ -66,12 +66,12 @@ test("real Size Limit file plugin measures the built file with Brotli", async ()
   }
 });
 
-test("hyphenated asset names keep distinct override keys", () => {
+void test("hyphenated asset names keep distinct override keys", () => {
   assert.equal(stableName("assets/user-profile-AbCd1234.js"), "assets/user-profile.js");
   assert.equal(stableName("assets/user-settings-XyZ98765.js"), "assets/user-settings.js");
 });
 
-test("pending status module loads without installing measurement dependencies", async () => {
+void test("pending status module loads without installing measurement dependencies", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "bundle-module-"));
   try {
     const source = fileURLToPath(new URL("../.github/scripts/bundle-size.mjs", import.meta.url));

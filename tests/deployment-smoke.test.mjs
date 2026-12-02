@@ -10,7 +10,7 @@ import { secureBuildOutputConfig } from "../.github/scripts/build-output-config.
 const url = "https://minidesk-preview.vercel.app/";
 const html =
   '<div id="root"></div><script src="/assets/app-123.js"></script><link href="/assets/app-123.css" rel="stylesheet">';
-const apiPath = "/api/minidesk/v1/demo";
+const apiPath = "/api/minidesk/v1/task-categories";
 const responses = new Map([
   ["/", [html, "text/html"]],
   ["/unknown-page", [html, "text/html"]],
@@ -29,11 +29,10 @@ const responses = new Map([
     apiPath,
     [
       JSON.stringify({
-        datasetId: "dataset",
-        currency: "USD",
-        timeZone: "UTC",
-        serverNow: "2026-11-26T00:00:00.000Z",
-        resetAt: "2026-11-26T12:00:00.000Z",
+        items: [
+          { id: "work", label: "Work", isDefault: true },
+          { id: "personal", label: "Personal", isDefault: true },
+        ],
       }),
       "Application/JSON; charset=utf-8",
     ],
@@ -50,7 +49,7 @@ function fixtureResponse(target, apiContentType = "Application/JSON; charset=utf
   return new Response(body, { headers });
 }
 
-test("uses the public production domain and the exact preview deployment URL", () => {
+void test("uses the public production domain and the exact preview deployment URL", () => {
   assert.equal(
     smokeTarget("push", "https://protected-deployment.vercel.app/"),
     "https://feature-based-minidesk.vercel.app/",
@@ -59,7 +58,7 @@ test("uses the public production domain and the exact preview deployment URL", (
   assert.throws(() => smokeTarget("workflow_dispatch", url), /Unsupported smoke test event/);
 });
 
-test("checks the deployed application and its built assets", async () => {
+void test("checks the deployed application and its built assets", async () => {
   const seen = [];
   const request = async (target, options) => {
     seen.push([target.pathname, options.headers["x-vercel-protection-bypass"]]);
@@ -74,18 +73,18 @@ test("checks the deployed application and its built assets", async () => {
     ["/assets/routes-123.css", "test-secret"],
     ["/unknown-page", "test-secret"],
     ["/favicon.svg", "test-secret"],
-    ["/api/minidesk/v1/demo", "test-secret"],
+    ["/api/minidesk/v1/task-categories", "test-secret"],
   ]);
 });
 
-test("rejects an invalid MiniDesk API media type", async () => {
+void test("rejects an invalid MiniDesk API media type", async () => {
   await assert.rejects(
     smokeDeployment(url, "", (target) => fixtureResponse(target, "application/json-invalid")),
     /MiniDesk API returned unexpected headers/,
   );
 });
 
-test("production smoke waits for the public alias to serve the MiniDesk API", async () => {
+void test("production smoke waits for the public alias to serve the MiniDesk API", async () => {
   let apiRequests = 0;
   let pauses = 0;
   await smokeProductionDeployment(
@@ -105,7 +104,7 @@ test("production smoke waits for the public alias to serve the MiniDesk API", as
   assert.equal(pauses, 1);
 });
 
-test("production smoke still fails when the API never becomes valid", async () => {
+void test("production smoke still fails when the API never becomes valid", async () => {
   let apiRequests = 0;
   let pauses = 0;
   await assert.rejects(
@@ -130,7 +129,7 @@ test("production smoke still fails when the API never becomes valid", async () =
   assert.equal(pauses, 12);
 });
 
-test("checks a static deployment without requesting the MiniDesk API", async () => {
+void test("checks a static deployment without requesting the MiniDesk API", async () => {
   const seen = [];
   await smokeDeployment(
     url,
@@ -141,10 +140,10 @@ test("checks a static deployment without requesting the MiniDesk API", async () 
     },
     "static",
   );
-  assert.equal(seen.includes("/api/minidesk/v1/demo"), false);
+  assert.equal(seen.includes("/api/minidesk/v1/task-categories"), false);
 });
 
-test("deep-link redirects must preserve the requested path", async () => {
+void test("deep-link redirects must preserve the requested path", async () => {
   for (const location of ["/unknown-page", "/"]) {
     let deepRequests = 0;
     const request = async (target) => {
@@ -165,7 +164,7 @@ test("deep-link redirects must preserve the requested path", async () => {
   }
 });
 
-test("rejects a root redirect to another path", async () => {
+void test("rejects a root redirect to another path", async () => {
   let calls = 0;
   await assert.rejects(
     smokeDeployment(url, "", async (target) => {
@@ -181,7 +180,7 @@ test("rejects a root redirect to another path", async () => {
   assert.equal(calls, 1);
 });
 
-test("rejects a missing dynamically imported route chunk", async () => {
+void test("rejects a missing dynamically imported route chunk", async () => {
   await assert.rejects(
     smokeDeployment(url, "", async (target) => {
       if (target.pathname === "/") {
@@ -201,7 +200,7 @@ test("rejects a missing dynamically imported route chunk", async () => {
   );
 });
 
-test("rejects an HTML fallback for an asset and an interrupted asset transfer", async () => {
+void test("rejects an HTML fallback for an asset and an interrupted asset transfer", async () => {
   const htmlAsset = async (target) =>
     new Response(target.pathname === "/" ? html : "<h1>Fallback</h1>", {
       headers: { "content-type": "text/html" },
@@ -223,7 +222,7 @@ test("rejects an HTML fallback for an asset and an interrupted asset transfer", 
   await assert.rejects(smokeDeployment(url, "", interruptedAsset), /Asset transfer interrupted/);
 });
 
-test("rejects MIME subtype suffixes on built assets", async () => {
+void test("rejects MIME subtype suffixes on built assets", async () => {
   for (const [extension, contentType] of [
     [".js", "text/javascript+json"],
     [".css", "text/css-invalid"],
@@ -247,7 +246,7 @@ test("rejects MIME subtype suffixes on built assets", async () => {
   }
 });
 
-test("rejects an external redirect without sending the bypass secret to that host", async () => {
+void test("rejects an external redirect without sending the bypass secret to that host", async () => {
   let calls = 0;
   await assert.rejects(
     smokeDeployment(url, "test-secret", async () => {
@@ -259,7 +258,7 @@ test("rejects an external redirect without sending the bypass secret to that hos
   assert.equal(calls, 1);
 });
 
-test("rejects login pages and missing built assets", async () => {
+void test("rejects login pages and missing built assets", async () => {
   await assert.rejects(
     smokeDeployment(
       url,

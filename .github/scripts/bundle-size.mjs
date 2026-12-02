@@ -14,7 +14,7 @@ async function assets(directory, prefix = "") {
       found.push(...(await assets(path.join(directory, entry.name), relative)));
     else if (entry.isFile() && /\.(?:js|css)$/.test(entry.name)) found.push(relative);
   }
-  return found.sort();
+  return found.sort((left, right) => (left < right ? -1 : Number(left > right)));
 }
 
 export function stableName(file) {
@@ -30,25 +30,7 @@ export function enforceTrustedLimits(rows, trusted) {
 }
 
 export async function measureBundles(root, config, calculate) {
-  if (
-    !Number.isSafeInteger(config.defaultLimitKB) ||
-    config.defaultLimitKB <= 0 ||
-    !config.overrides ||
-    Array.isArray(config.overrides) ||
-    typeof config.overrides !== "object"
-  ) {
-    throw new Error("Invalid bundle size configuration");
-  }
-  for (const [name, value] of Object.entries(config.overrides)) {
-    if (
-      !/^[\w./-]+\.(?:js|css)$/.test(name) ||
-      name.includes("..") ||
-      !Number.isSafeInteger(value) ||
-      value <= 0
-    ) {
-      throw new Error(`Invalid bundle size exception: ${name}`);
-    }
-  }
+  validateBundleConfiguration(config);
   const names = await assets(root);
   if (!names.some((name) => name.endsWith(".js")))
     throw new Error("No JavaScript build assets found");
@@ -66,11 +48,34 @@ export async function measureBundles(root, config, calculate) {
     if (!Number.isFinite(bytes) || bytes < 0) throw new Error(`Invalid size: ${name}`);
     return { name, key, bytes, limitKB, passed: bytes <= limitKB * 1000 };
   });
-  const keys = new Set(rows.map((row) => row.key));
-  for (const name of Object.keys(config.overrides)) {
-    if (!keys.has(name)) throw new Error(`Unused bundle size exception: ${name}`);
-  }
+  validateUsedOverrides(rows, config.overrides);
   return rows;
+}
+
+function isPositiveLimit(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+function isOverrideMap(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateBundleConfiguration(config) {
+  if (!isPositiveLimit(config.defaultLimitKB) || !isOverrideMap(config.overrides)) {
+    throw new Error("Invalid bundle size configuration");
+  }
+  Object.entries(config.overrides).forEach(([name, value]) => {
+    if (!/^[\w./-]+\.(?:js|css)$/.test(name) || name.includes("..") || !isPositiveLimit(value)) {
+      throw new Error("Invalid bundle size exception: " + name);
+    }
+  });
+}
+
+function validateUsedOverrides(rows, overrides) {
+  const keys = new Set(rows.map((row) => row.key));
+  for (const name of Object.keys(overrides)) {
+    if (!keys.has(name)) throw new Error("Unused bundle size exception: " + name);
+  }
 }
 
 function githubClient(env) {

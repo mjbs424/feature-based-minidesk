@@ -1,5 +1,5 @@
 paths:
-  /api/minidesk/v1/tasks:
+  /tasks:
     get:
       operationId: listTasks
       summary: List tasks
@@ -68,18 +68,12 @@ paths:
       operationId: createTask
       summary: Create task
       parameters:
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: Idempotency-Key
           in: header
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -114,7 +108,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/tasks/summary:
+  /tasks/summary:
     get:
       operationId: getTaskSummary
       summary: Get task counts
@@ -141,7 +135,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/tasks/{taskId}:
+  /tasks/{taskId}:
     get:
       operationId: getTask
       summary: Get task
@@ -183,12 +177,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -233,12 +221,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true

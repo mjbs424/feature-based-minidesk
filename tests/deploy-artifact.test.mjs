@@ -18,7 +18,7 @@ const run = {
 };
 const artifact = { event: "pull_request", pr: 48, sha, runSha: mergeSha };
 
-test("only fork Function previews are excluded from the shared Preview project", () => {
+void test("only fork Function previews are excluded from the shared Preview project", () => {
   assert.equal(
     isUntrustedFunctionPreview("minidesk", "pull_request", run.headRepository, run.repository),
     true,
@@ -41,7 +41,7 @@ test("only fork Function previews are excluded from the shared Preview project",
   );
 });
 
-test("accepts only the run's exact PR head and PR number", () => {
+void test("accepts only the run's exact PR head and PR number", () => {
   assert.equal(validateDeployArtifact(artifact, run), 48);
   assert.throws(
     () => validateDeployArtifact({ ...artifact, sha: mergeSha, runSha: sha }, run),
@@ -57,7 +57,7 @@ test("accepts only the run's exact PR head and PR number", () => {
   );
 });
 
-test("production artifact must match the main push and repository", () => {
+void test("production artifact must match the main push and repository", () => {
   const push = { ...run, event: "push", prNumber: "", headRepository: "owner/repo" };
   assert.equal(validateDeployArtifact({ event: "push", pr: null, sha }, push), null);
   assert.throws(
@@ -74,7 +74,7 @@ test("production artifact must match the main push and repository", () => {
   );
 });
 
-test("fork run resolves its PR from the trusted commit and repository", async () => {
+void test("fork run resolves its PR from the trusted commit and repository", async () => {
   const github = async (route) => {
     assert.equal(
       route,
@@ -100,7 +100,7 @@ test("fork run resolves its PR from the trusted commit and repository", async ()
   assert.equal(await resolveTrustedPrNumber(github, run), 48);
 });
 
-test("fork run fails closed when GitHub metadata is absent or ambiguous", async () => {
+void test("fork run fails closed when GitHub metadata is absent or ambiguous", async () => {
   const candidate = {
     number: 48,
     state: "open",

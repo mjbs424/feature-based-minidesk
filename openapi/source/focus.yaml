@@ -1,5 +1,5 @@
 paths:
-  /api/minidesk/v1/focus/active:
+  /focus/active:
     get:
       operationId: getActiveFocus
       summary: Get active focus session
@@ -26,7 +26,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/priority-tasks:
+  /focus/priority-tasks:
     get:
       operationId: getPriorityTasks
       summary: Get focus priority tasks
@@ -53,7 +53,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/sessions:
+  /focus/sessions:
     get:
       operationId: listFocusSessions
       summary: List completed focus sessions
@@ -111,18 +111,12 @@ paths:
       operationId: startFocus
       summary: Start focus session
       parameters:
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: Idempotency-Key
           in: header
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -157,7 +151,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/sessions/{id}/pause:
+  /focus/sessions/{id}/pause:
     post:
       operationId: pauseFocus
       summary: pause focus session
@@ -168,12 +162,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -185,7 +173,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -218,7 +206,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/sessions/{id}/resume:
+  /focus/sessions/{id}/resume:
     post:
       operationId: resumeFocus
       summary: resume focus session
@@ -229,12 +217,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -246,7 +228,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -279,7 +261,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/sessions/{id}/finish:
+  /focus/sessions/{id}/finish:
     post:
       operationId: finishFocus
       summary: finish focus session
@@ -290,12 +272,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -307,7 +283,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -340,7 +316,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/sessions/{id}:
+  /focus/sessions/{id}:
     delete:
       operationId: discardFocus
       summary: Discard active focus session
@@ -350,12 +326,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -381,7 +351,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/focus/summary:
+  /focus/summary:
     get:
       operationId: getFocusSummary
       summary: Get focus summary for UTC date

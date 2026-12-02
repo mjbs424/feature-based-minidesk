@@ -9,6 +9,19 @@ This is the single installation guide for a new MiniDesk checkout. Once setup is
 3. This project uses Node.js 24 and pins pnpm 12.21.0 in `package.json`. Install [Node.js 24](https://nodejs.org/en/download) or select it through [Vite+ environment management](https://viteplus.dev/guide/env). From the repository root, run `vp env current` and confirm Node.js 24; Vite+ resolves the pinned pnpm version.
 4. From the repository root, run `vp install --frozen-lockfile`, then `vp dev` to start the app.
 
+## To-do browser tests
+
+After installing dependencies, run `pnpm exec playwright install chromium --only-shell`.
+On Linux, use `pnpm exec playwright install --with-deps chromium --only-shell`
+when browser system libraries are missing. Then run `pnpm run test:to-do`.
+The suite uses local response fixtures and requires no backend or database credentials.
+
+An installed Chrome can be selected by adding `PLAYWRIGHT_CHANNEL=chrome` to the
+Git-ignored `.env.test.local`, or setting `$env:PLAYWRIGHT_CHANNEL="chrome"` in
+PowerShell. The default uses Playwright's pinned Chromium
+headless shell; CI installs that browser. Runtime commands and coverage ownership
+are documented in [development](development.md).
+
 ## MiniDesk database environment
 
 The frontend can start without database credentials. To run the demo API locally, create these two separate, Git-ignored files in the repository root. Use connection strings from the matching Neon branch; never commit or paste the values into chat.

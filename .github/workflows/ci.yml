@@ -44,11 +44,15 @@ jobs:
         timeout-minutes: 5
       - run: pnpm exec vp check
       - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm run test:to-do
       - run: pnpm run audit
         timeout-minutes: 5
       - run: pnpm run doctor
         timeout-minutes: 5
       - run: pnpm run build
+        env:
+          VITE_API_BASE_URL: /api/minidesk/v1
       - name: Package frontend and MiniDesk Function for Vercel
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}

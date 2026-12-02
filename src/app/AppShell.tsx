@@ -1,7 +1,6 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet } from "@tanstack/react-router";
 import { ChartNoAxesColumn, CheckSquare2, Focus, Menu, Moon, Sun, Wallet } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Card } from "@/shared/ui/card";
 import {
   Sheet,
   SheetClose,
@@ -11,6 +10,7 @@ import {
   SheetTrigger,
 } from "@/shared/ui/sheet";
 import { useTheme } from "./theme.ts";
+import { Toaster } from "@/shared/ui/sonner";
 
 const pages = [
   { label: "To-do", to: "/", icon: CheckSquare2 },
@@ -40,14 +40,21 @@ function Brand() {
   );
 }
 
-function ThemeButton({ theme, toggleTheme }: ReturnType<typeof useTheme>) {
-  const nextTheme = theme === "dark" ? "light" : "dark";
-  const Icon = theme === "dark" ? Sun : Moon;
+function ThemeButton({
+  theme,
+  toggleTheme,
+  inRail = false,
+}: ReturnType<typeof useTheme> & { inRail?: boolean }) {
+  const { nextTheme, Icon } = themeButtons[theme];
   return (
     <Button
-      variant="outline"
+      variant={inRail ? "ghost" : "outline"}
       size="icon-lg"
-      className="size-11 shadow-sm"
+      className={
+        inRail
+          ? "size-11 text-sidebar-primary-foreground hover:bg-black/10 hover:text-sidebar-primary-foreground"
+          : "size-11 shadow-sm"
+      }
       aria-label={`Switch to ${nextTheme} theme`}
       title={`Switch to ${nextTheme} theme`}
       onClick={toggleTheme}
@@ -57,13 +64,18 @@ function ThemeButton({ theme, toggleTheme }: ReturnType<typeof useTheme>) {
   );
 }
 
+const themeButtons = {
+  dark: { nextTheme: "light", Icon: Sun },
+  light: { nextTheme: "dark", Icon: Moon },
+};
+
 function NavigationLink({ page, mobile }: { page: Page; mobile: boolean }) {
   const link = (
     <Link
       to={page.to}
       activeOptions={{ exact: true }}
       activeProps={{ "aria-current": "page" }}
-      className="group grid min-h-14 grid-cols-[4.5rem_minmax(0,1fr)] items-center rounded-lg text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
+      className="group grid min-h-14 grid-cols-navigation items-center rounded-lg text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
     >
       <span className="relative grid h-14 w-18 place-items-center text-sidebar-primary-foreground">
         <page.icon aria-hidden="true" className="size-5" />
@@ -76,11 +88,20 @@ function NavigationLink({ page, mobile }: { page: Page; mobile: boolean }) {
   return mobile ? <SheetClose render={link} /> : link;
 }
 
-function NavigationPanel({ mobile = false }: { mobile?: boolean }) {
+function NavigationPanel({
+  mobile = false,
+  themeControl,
+}: {
+  mobile?: boolean;
+  themeControl: ReturnType<typeof useTheme>;
+}) {
   return (
-    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-sidebar-border bg-sidebar shadow-[var(--surface-shadow-strong)]">
+    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-sidebar-border bg-sidebar shadow-surface-strong">
       <div className="pointer-events-none absolute inset-y-0 left-0 w-18 bg-sidebar-primary" />
       <div className="relative shrink-0 py-8 pr-4 pl-22">
+        <div className="absolute top-1/2 left-3 -translate-y-1/2">
+          <ThemeButton {...themeControl} inRail />
+        </div>
         <Brand />
       </div>
       <nav aria-label="Features" className="relative min-h-0 flex-1 overflow-y-auto">
@@ -96,12 +117,11 @@ function NavigationPanel({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-function MobileHeader(themeControl: ReturnType<typeof useTheme>) {
+function MobileHeader({ themeControl }: { themeControl: ReturnType<typeof useTheme> }) {
   return (
     <header className="flex min-h-17 items-center justify-between gap-4 lg:hidden">
       <Brand />
       <div className="flex items-center gap-3">
-        <ThemeButton {...themeControl} />
         <Sheet>
           <SheetTrigger render={<Button variant="outline" size="icon-lg" className="size-11" />}>
             <Menu aria-hidden="true" />
@@ -109,12 +129,12 @@ function MobileHeader(themeControl: ReturnType<typeof useTheme>) {
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="w-80 max-w-[calc(100vw-2rem)] gap-0 border-0 bg-transparent p-0"
+            className="w-80 max-w-inset-viewport gap-0 border-0 bg-transparent p-0"
           >
             <SheetHeader className="sr-only">
               <SheetTitle>MiniDesk navigation</SheetTitle>
             </SheetHeader>
-            <NavigationPanel mobile />
+            <NavigationPanel mobile themeControl={themeControl} />
           </SheetContent>
         </Sheet>
       </div>
@@ -122,39 +142,30 @@ function MobileHeader(themeControl: ReturnType<typeof useTheme>) {
   );
 }
 
-export function AppShell() {
-  const themeControl = useTheme();
-  return <AppShellContent themeControl={themeControl} />;
-}
-
 export function AppShellContent({ themeControl }: { themeControl: ReturnType<typeof useTheme> }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const currentPage = pages.find((page) => page.to === pathname)?.label ?? "Page not found";
-
   return (
-    <div className="min-h-dvh px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-4">
+    <div className="min-h-dvh px-4 pt-safe-top pb-safe-bottom lg:grid lg:grid-cols-shell lg:items-start lg:gap-4">
       <a
-        className="fixed top-2 left-2 z-60 -translate-y-[200%] rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0 focus-visible:outline-3 focus-visible:outline-ring"
+        className="fixed top-2 left-2 z-60 -translate-y-2/1 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0 focus-visible:outline-3 focus-visible:outline-ring"
         href="#main-content"
       >
         Skip to content
       </a>
-      <aside className="hidden lg:sticky lg:top-4 lg:block lg:h-[calc(100dvh-2rem)]">
-        <NavigationPanel />
+      <aside className="hidden lg:sticky lg:top-4 lg:block lg:h-sidebar">
+        <NavigationPanel themeControl={themeControl} />
       </aside>
       <div className="min-w-0">
-        <MobileHeader {...themeControl} />
-        <Card className="hidden min-h-17 w-full items-center justify-between gap-4 rounded-xl px-6 py-3 text-muted-foreground shadow-[var(--surface-shadow)] lg:flex lg:flex-row">
-          <span>Workspace</span>
-          <div className="flex items-center gap-3">
-            <span>{currentPage}</span>
-            <ThemeButton {...themeControl} />
-          </div>
-        </Card>
+        <MobileHeader themeControl={themeControl} />
         <main id="main-content" className="min-w-0 pt-4 pb-8" tabIndex={-1}>
           <Outlet />
         </main>
+        <Toaster theme={themeControl.theme} position="top-right" richColors />
       </div>
     </div>
   );
+}
+
+export function AppShell() {
+  const themeControl = useTheme();
+  return <AppShellContent themeControl={themeControl} />;
 }

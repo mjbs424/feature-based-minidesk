@@ -10,7 +10,7 @@ A new generation at 00:00 or 12:00 UTC clears only MiniDesk feature and request-
 
 Built-in task categories are Work, Personal, Errands, Travel, and Other. Built-in expense categories are Groceries, Bills, Transport, Food, and Other. They are recreated on every reset; custom categories and all other MiniDesk records are cleared. A reset does not delete other projects' data.
 
-Every write requires the current `X-Minidesk-Dataset-Id` returned by `GET /api/minidesk/v1/demo`. Resource updates and deletes require `If-Match` with the quoted resource version. The database connection is server-only. The runtime uses Neon's pooled URL; migration uses its direct URL.
+The server selects the active shared generation for every request and performs a due reset before routing it. Resource updates and deletes still require `If-Match` with the quoted resource version. The database connection is server-only. The runtime uses Neon's pooled URL; migration uses its direct URL.
 
 To protect the free demo, writes are limited to 120 per minute and 10,000 per generation. Current records are capped at 1,000 tasks, 1,000 expenses, 1,000 focus sessions, and 5,000 monitoring events per generation. Requests beyond the write or record caps return `429`; excess monitoring events in an otherwise valid batch count as rejected.
 

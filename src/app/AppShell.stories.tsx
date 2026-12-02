@@ -5,6 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useContext, useState } from "react";
 import { ExpensesPage } from "../features/expenses/ExpensesPage.tsx";
@@ -12,7 +13,42 @@ import { FocusPage } from "../features/focus/FocusPage.tsx";
 import { RealUserMonitoringPage } from "../features/real-user-monitoring/RealUserMonitoringPage.tsx";
 import { ToDoPage } from "../features/to-do/ToDoPage.tsx";
 import { AppShellContent } from "./AppShell.tsx";
-import { StoryThemeContext } from "./StoryThemeContext.ts";
+import { StoryThemeContext } from "./theme.ts";
+import { client } from "@/shared/api/api-client";
+
+function createStoryQueryClient() {
+  client.setConfig({
+    fetch: async (input) => {
+      const request = new Request(input);
+      const url = new URL(request.url);
+      let body: unknown;
+      if (url.pathname.endsWith("/tasks/summary")) {
+        body = { today: 0, upcoming: 0, completed: 0, total: 0 };
+      } else if (url.pathname.endsWith("/task-categories")) {
+        body = { items: [{ id: "default", label: "Personal", isDefault: true }] };
+      } else if (url.pathname.endsWith("/tasks")) {
+        body = { items: [], nextCursor: null };
+      } else {
+        return new Response(
+          JSON.stringify({ error: { code: "NOT_FOUND", message: "Not found" } }),
+          {
+            status: 404,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+      }
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+  });
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+}
 
 function StoryAppShell() {
   const themeControl = useContext(StoryThemeContext);
@@ -36,7 +72,12 @@ function ShellPreview() {
   const [router] = useState(() =>
     createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/"] }) }),
   );
-  return <RouterProvider router={router} />;
+  const [queryClient] = useState(createStoryQueryClient);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
 }
 
 const meta = {

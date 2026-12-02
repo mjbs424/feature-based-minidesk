@@ -9,7 +9,7 @@ import {
 } from "../.github/scripts/lighthouse-collect.mjs";
 import setPreviewCookie from "../.github/scripts/lighthouse-cookie.cjs";
 
-test("collects the protected preview without page-wide headers", () => {
+void test("collects the protected preview without page-wide headers", () => {
   const config = collectConfig("https://preview.vercel.app/");
   assert.deepEqual(config.ci.collect.url, ["https://preview.vercel.app/"]);
   assert.equal(config.ci.collect.numberOfRuns, 3);
@@ -20,7 +20,7 @@ test("collects the protected preview without page-wide headers", () => {
   assert.throws(() => collectConfig("https://vercel.com/login"), /Preview URL/);
 });
 
-test("bootstrap sends the secret only to the preview without following redirects", async () => {
+void test("bootstrap sends the secret only to the preview without following redirects", async () => {
   const calls = [];
   const cookie = await bootstrapBypassCookie(
     "https://preview.vercel.app/",
@@ -37,7 +37,7 @@ test("bootstrap sends the secret only to the preview without following redirects
   assert.equal(calls[0].options.headers["x-vercel-protection-bypass"], "secret");
 });
 
-test("browser cookie is HttpOnly and scoped to the preview host", async () => {
+void test("browser cookie is HttpOnly and scoped to the preview host", async () => {
   const previousUrl = process.env.PREVIEW_URL;
   const previousCookie = process.env.VERCEL_PREVIEW_COOKIE;
   process.env.PREVIEW_URL = "https://preview.vercel.app/";
@@ -68,7 +68,7 @@ test("browser cookie is HttpOnly and scoped to the preview host", async () => {
   }
 });
 
-test("removes the bypass token and cookie from uploaded reports", () => {
+void test("removes the bypass token and cookie from uploaded reports", () => {
   const secret = "private+/token";
   assert.equal(
     redactReport(`value:${secret};encoded:${encodeURIComponent(secret)};cookie:jwt-value`, [

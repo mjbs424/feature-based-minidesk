@@ -1,16 +1,10 @@
 paths:
-  /api/minidesk/v1/rum/events:
+  /rum/events:
     post:
       operationId: ingestRumEvents
       summary: Submit anonymous telemetry batch
       description: The batch envelope must contain 1–20 events. Invalid individual events are counted as rejected in a 202 response; malformed batch shape returns 400. Valid events must occur within the current dataset window or at most five minutes in the future.
       parameters:
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
       requestBody:
         required: true
         content:
@@ -40,7 +34,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/rum/overview:
+  /rum/overview:
     get:
       operationId: getRumOverview
       summary: Get current demo telemetry

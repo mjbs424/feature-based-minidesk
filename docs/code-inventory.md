@@ -14,24 +14,41 @@ For UI selection rules see [UI development](ui.md); for ownership boundaries see
 
 ## Shared UI primitives (`src/shared/ui`)
 
-| Name                                                           | Purpose                                                                          | Source                                    |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
-| `Button`, `buttonVariants`                                     | Accessible button and its visual variant/size definitions, including icon sizes. | [button.tsx](../src/shared/ui/button.tsx) |
-| `Card`, `CardContent`                                          | Surface container and padded content.                                            | [card.tsx](../src/shared/ui/card.tsx)     |
-| `Sheet`, `SheetTrigger`, `SheetClose`, `SheetContent`          | Open, trigger, dismiss, and position a dialog-style panel.                       | [sheet.tsx](../src/shared/ui/sheet.tsx)   |
-| `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription` | Structure and label sheet content.                                               | [sheet.tsx](../src/shared/ui/sheet.tsx)   |
+| Name                                                           | Purpose                                                                          | Source                                                                                               |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `Button`, `buttonVariants`                                     | Accessible button and its visual variant/size definitions, including icon sizes. | [button.tsx](../src/shared/ui/button.tsx), [button-variants.ts](../src/shared/ui/button-variants.ts) |
+| `Card`, `CardContent`                                          | Surface container and padded content.                                            | [card.tsx](../src/shared/ui/card.tsx)                                                                |
+| `Field`, `FieldLabel`, `FieldError`                            | Shared shadcn form field layout, label, and validation message.                  | [field.tsx](../src/shared/ui/field.tsx)                                                              |
+| `Input`, `InputField`                                          | Base text input and labeled, error-aware input composition.                      | [input.tsx](../src/shared/ui/input.tsx)                                                              |
+| `RadioGroup`, `RadioGroupItem`                                 | Accessible single-choice radio controls.                                         | [radio-group.tsx](../src/shared/ui/radio-group.tsx)                                                  |
+| `Textarea`, `TextareaField`                                    | Base multiline input and labeled, error-aware textarea composition.              | [textarea.tsx](../src/shared/ui/textarea.tsx)                                                        |
+| `Sheet`, `SheetTrigger`, `SheetClose`, `SheetContent`          | Open, trigger, dismiss, and position a dialog-style panel.                       | [sheet.tsx](../src/shared/ui/sheet.tsx)                                                              |
+| `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription` | Structure and label sheet content.                                               | [sheet.tsx](../src/shared/ui/sheet.tsx)                                                              |
+| `Skeleton`                                                     | Shared loading placeholder with shadcn styling.                                  | [skeleton.tsx](../src/shared/ui/skeleton.tsx)                                                        |
+| `Calendar`                                                     | UTC date selection in the task form.                                             | [calendar.tsx](../src/shared/ui/calendar.tsx)                                                        |
+| `DateInput`                                                    | Reusable UTC date picker built from a popover and calendar.                      | [date-input.tsx](../src/shared/ui/date-input.tsx)                                                    |
+| `TimeInput`                                                    | Reusable labeled time selector with disabled and validation states.              | [time-input.tsx](../src/shared/ui/time-input.tsx)                                                    |
+| `Popover`, `PopoverTrigger`, `PopoverContent`                  | Floating task controls and action menu.                                          | [popover.tsx](../src/shared/ui/popover.tsx)                                                          |
+| `Select`, `SelectTrigger`, `SelectContent`, `SelectItem`       | Category, filter, and time selection.                                            | [select.tsx](../src/shared/ui/select.tsx)                                                            |
+| `Dialog` and `AlertDialog` compositions                        | Category creation and destructive confirmation.                                  | [dialog.tsx](../src/shared/ui/dialog.tsx), [alert-dialog.tsx](../src/shared/ui/alert-dialog.tsx)     |
+| `Toaster`                                                      | Shared Sonner toast surface styled with semantic theme tokens.                   | [sonner.tsx](../src/shared/ui/sonner.tsx)                                                            |
 
-The matching `*.stories.tsx` files beside these primitives show their available
-variants and interactions. Button and Sheet use shadcn's Base UI components.
+Each listed shared control has an adjacent `*.stories.tsx` file. Form fields use
+shadcn's Field pattern and Base UI primitives.
 
 ## Shared compositions (`src/shared/components`)
 
-| Name       | Purpose                                               | Source                                                |
-| ---------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| `PageCard` | Shared page content surface and heading/text spacing. | [PageCard.tsx](../src/shared/components/PageCard.tsx) |
+| Name            | Purpose                                                                                    | Source                                                          |
+| --------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `PageCard`      | Shared page content surface and heading/text spacing.                                      | [PageCard.tsx](../src/shared/components/PageCard.tsx)           |
+| `PageHeader`    | Shared page title, subtitle, and right-side content layout.                                | [PageHeader.tsx](../src/shared/components/PageHeader.tsx)       |
+| `RouteFailure`  | Root and To-do route render-error recovery UI.                                             | [RouteFailure.tsx](../src/shared/components/RouteFailure.tsx)   |
+| `ConfirmDialog` | Reusable confirmation dialog with caller-owned content and action.                         | [ConfirmDialog.tsx](../src/shared/components/ConfirmDialog.tsx) |
+| `ErrorMessage`  | Shared inline, page, or panel request error with optional retry action and custom classes. | [ErrorMessage.tsx](../src/shared/components/ErrorMessage.tsx)   |
 
-Its [story](../src/shared/components/PageCard.stories.tsx) shows responsive and
-theme examples.
+The [PageCard](../src/shared/components/PageCard.stories.tsx) and
+[PageHeader](../src/shared/components/PageHeader.stories.tsx) stories show
+responsive and theme examples.
 
 ## App composition and theme (`src/app`)
 
@@ -54,39 +71,60 @@ before React renders.
 | Name                                                      | Purpose                                              | Source                                                                                                                   |
 | --------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Root `Route`                                              | App shell and unmatched-route page.                  | [__root.tsx](../src/routes/__root.tsx)                                                                                   |
-| `/` `Route`, `ToDoPage`                                   | To-do URL and coming-soon page.                      | [route](../src/routes/index.tsx), [page](../src/features/to-do/ToDoPage.tsx)                                             |
+| `/` `Route`, `ToDoPage`                                   | Live task list, filters, summary, and task actions.  | [route](../src/routes/index.tsx), [page](../src/features/to-do/ToDoPage.tsx)                                             |
 | `/expenses` `Route`, `ExpensesPage`                       | Expenses URL and coming-soon page.                   | [route](../src/routes/expenses.tsx), [page](../src/features/expenses/ExpensesPage.tsx)                                   |
 | `/focus` `Route`, `FocusPage`                             | Focus URL and coming-soon page.                      | [route](../src/routes/focus.tsx), [page](../src/features/focus/FocusPage.tsx)                                            |
 | `/real-user-monitoring` `Route`, `RealUserMonitoringPage` | Monitoring URL and coming-soon page.                 | [route](../src/routes/real-user-monitoring.tsx), [page](../src/features/real-user-monitoring/RealUserMonitoringPage.tsx) |
 | `NotFoundPage`                                            | Unknown-route message and return link.               | [NotFoundPage.tsx](../src/features/not-found/NotFoundPage.tsx)                                                           |
 | `routeTree`                                               | Generated TanStack Router tree; do not edit by hand. | [routeTree.gen.ts](../src/routes/routeTree.gen.ts)                                                                       |
 
-Feature hooks, endpoint/service modules, schemas, and feature utilities do not
-exist in the frontend yet. Add them only with a real feature operation.
+The To-do [implementation plan](../specs/001-to-do/plan.md) describes composition;
+[UI guidance](ui.md#forms-and-action-feedback) owns reusable form/error conventions.
+
+| Entry point                                                                                                                                                                                           | Responsibility                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [ToDoAdd](../src/features/to-do/components/ToDoAdd.tsx), [ToDoEdit](../src/features/to-do/components/ToDoEdit.tsx)                                                                                    | Create/edit Sheet, mutation, notifications and footer actions. |
+| [ToDoUpsert](../src/features/to-do/components/ToDoUpsert.tsx), [loading](../src/features/to-do/components/ToDoUpsertLoading.tsx)                                                                      | Shared form and lazy-loading skeleton.                         |
+| [ToDoCategoryField](../src/features/to-do/components/ToDoCategoryField.tsx), [ToDoNewCategory](../src/features/to-do/components/ToDoNewCategory.tsx)                                                  | Form category data/selection and one-field creation dialog.    |
+| [ToDoDelete](../src/features/to-do/components/ToDoDelete.tsx)                                                                                                                                         | Deletion mutation and shared confirmation.                     |
+| [ToDoFilters](../src/features/to-do/components/ToDoFilters.tsx), [search](../src/features/to-do/components/ToDoSearchFilter.tsx), [category](../src/features/to-do/components/ToDoCategoryFilter.tsx) | View and applied search/single-category controls.              |
+| [ToDoCompletionSummary](../src/features/to-do/components/ToDoCompletionSummary.tsx)                                                                                                                   | Independent global counts, skeleton and retry.                 |
+| [ToDoSection](../src/features/to-do/components/ToDoSection.tsx), [ToDoRow](../src/features/to-do/components/ToDoRow.tsx)                                                                              | Resource-local list states, pagination and row actions.        |
+| [Search hook](../src/features/to-do/hooks/use-to-do-search-params.ts), [schema](../src/features/to-do/schemas/to-do.schema.ts), [types](../src/features/to-do/services/to-do.types.ts)                | URL criteria, validation and feature types.                    |
+| [Data hooks](../src/features/to-do/services/to-do.hooks.ts), [service](../src/features/to-do/services/to-do.service.ts), [paths](../src/features/to-do/services/to-do.endpoints.ts)                   | Queries, mappings, mutations and requests.                     |
+| [Date helpers](../src/features/to-do/utils/to-do-date.ts), [error text](../src/features/to-do/utils/to-do-error-text.ts), [toast adapter](../src/features/to-do/utils/to-do-toast.ts)                 | UTC display/date and feature notification messages.            |
+
+Feature stories are in [stories](../src/features/to-do/stories/), with
+[fixtures](../src/features/to-do/stories/fixtures/to-do-story-fixtures.ts) isolated
+from production data. Global client middleware lives in
+[shared API](../src/shared/api/api-client.ts).
 
 ## API and utilities
 
 | Name                              | Purpose                                                                     | Source                                                         |
 | --------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Generated `client`                | Shared typed HTTP transport.                                                | [client.gen.ts](../src/shared/api/generated/client.gen.ts)     |
+| API client and `ApiError`         | Generated client defaults and global transport error handling.              | [api-client.ts](../src/shared/api/api-client.ts)               |
 | Generated SDK functions and types | Typed API operations and models; inspect the entry point for current names. | [index.ts](../src/shared/api/generated/index.ts)               |
 | `cn`                              | Installed class-name merger used by UI primitives.                          | `cn` package; there is no local `src/shared/lib/utils` module. |
 | Global tokens and Tailwind entry  | Shared light/dark semantic colors and base styles.                          | [index.css](../src/styles/index.css)                           |
 | `ThemePreview`                    | Storybook light/dark decorator and root theme synchronization.              | [ThemePreview.jsx](../.storybook/ThemePreview.jsx)             |
-| `StoryThemeContext`               | Shares the Storybook toolbar theme with the shell story control.            | [StoryThemeContext.ts](../src/app/StoryThemeContext.ts)        |
+| `StoryThemeContext`               | Shares the Storybook toolbar theme with the shell story control.            | [theme.ts](../src/app/theme.ts)                                |
 
-Generated SDK operations are available but no feature page calls them yet:
+Generated SDK operations available to feature services (the current To-do service
+uses the generated client methods directly):
 
-| Area                | Operations                                                                                                                                                    | Purpose                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Demo and categories | `getDemo`, `listTaskCategories`, `createTaskCategory`, `listExpenseCategories`, `createExpenseCategory`                                                       | Dataset context and category access.            |
-| Tasks               | `listTasks`, `getTask`, `createTask`, `updateTask`, `deleteTask`, `getTaskSummary`                                                                            | Task records and summary.                       |
-| Expenses            | `listExpenses`, `getExpense`, `createExpense`, `updateExpense`, `deleteExpense`, `getExpenseSummary`, `getExpenseCategoriesSummary`, `getBudget`, `putBudget` | Expense records, summaries, and monthly budget. |
-| Focus               | `getActiveFocus`, `getPriorityTasks`, `listFocusSessions`, `startFocus`, `pauseFocus`, `resumeFocus`, `finishFocus`, `discardFocus`, `getFocusSummary`        | Focus session lifecycle and summary.            |
-| Monitoring          | `ingestRumEvents`, `getRumOverview`                                                                                                                           | Monitoring event intake and overview.           |
+| Area       | Operations                                                                                                                                                    | Purpose                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Categories | `listTaskCategories`, `createTaskCategory`, `listExpenseCategories`, `createExpenseCategory`                                                                  | Task and expense category access.               |
+| Tasks      | `listTasks`, `getTask`, `createTask`, `updateTask`, `deleteTask`, `getTaskSummary`                                                                            | Task records and summary.                       |
+| Expenses   | `listExpenses`, `getExpense`, `createExpense`, `updateExpense`, `deleteExpense`, `getExpenseSummary`, `getExpenseCategoriesSummary`, `getBudget`, `putBudget` | Expense records, summaries, and monthly budget. |
+| Focus      | `getActiveFocus`, `getPriorityTasks`, `listFocusSessions`, `startFocus`, `pauseFocus`, `resumeFocus`, `finishFocus`, `discardFocus`, `getFocusSummary`        | Focus session lifecycle and summary.            |
+| Monitoring | `ingestRumEvents`, `getRumOverview`                                                                                                                           | Monitoring event intake and overview.           |
 
-`src/shared/lib`, `src/shared/hooks`, and feature-level utility folders have no
-handwritten modules yet.
+The To-do utility modules are listed above. `src/shared/lib` and
+`src/shared/hooks` currently have no handwritten modules; add one only when a
+genuinely shared need exists.
 
 ## Backend and local tooling
 
@@ -109,7 +147,7 @@ exports `reconcile`, `active`, `start`, `action`, `discard`, `sessions`, and
 `summary`; `rum.ts` exports `ingest` and `overview`. Request helpers in
 `http.ts` are `ok`, `created`, `noContent`, `only`, `text`, `optionalText`,
 `boolean`, `integer`, `date`, `month`, `time`, `query`, `requiredQuery`,
-`requireDataset`, `requireVersion`, `getById`, `parsePage`, `readBody`,
+`requireVersion`, `getById`, `parsePage`, `readBody`,
 `idempotent`, and `rateLimit`; `errors.ts` supplies `bad`, `missing`, and
 `conflict`. Storage/model helpers are `withState`, `newState`, `windowStart`,
 and `nextReset`. See [backend.md](backend.md) for backend behavior and
@@ -124,6 +162,7 @@ and `nextReset`. See [backend.md](backend.md) for backend behavior and
 | shadcn CLI, Base UI, `class-variance-authority`, `cn` | Install UI primitives, accessible behavior, variants, and class merging. |
 | Lucide React                                          | Icons.                                                                   |
 | Storybook, accessibility addon                        | Inspect component variants and accessibility findings.                   |
+| React Hook Form, Zod, resolvers                       | Own form state and validate task/category input.                         |
 | TanStack Router, TanStack Query                       | Routes and server-state infrastructure.                                  |
 | Hey API OpenAPI TypeScript generator                  | Regenerate the typed client, SDK, and models.                            |
 

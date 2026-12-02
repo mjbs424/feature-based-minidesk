@@ -12,6 +12,18 @@ For a new task, use the assigned checkout and verify that its current HEAD is ba
 
 Never use another ongoing task's checkout. For an ongoing task, including review responses, bug fixes, and follow-up work, stay on its existing branch and worktree. Never create or switch to another branch or worktree for that task. The user provides directories for concurrent tasks and assigns their work. Coordinate shared-file changes. Do not infer approval for a different task or an undecided architecture choice from research.
 
+Keep React components focused on one responsibility. Extract independently meaningful UI states, list rows, controls, and form sections into feature-owned components when a page or form accumulates unrelated rendering and state. Keep data coordination in hooks or page composition; avoid moving complexity into a large component with a new name. Add or update Storybook stories for new shared controls and feature states in the same UI task, including relevant theme and viewport variants. Record a deliberate exception when a story cannot run with the current setup.
+
+Avoid a single feature controller that owns filters, editor state, remote data,
+and every mutation, then passes that entire object through the page tree. Keep
+independent state in focused hooks and pass only the values a component uses.
+For forms and action feedback, follow [UI development](ui.md#forms-and-action-feedback).
+Use [architecture](architecture.md#ownership-and-naming) for file placement,
+feature-prefixed naming and story/fixture ownership, and [API guidance](api.md)
+for endpoint, transport and data-mapping responsibilities. Extract components
+when they have a meaningful responsibility; keep simple related fields and
+small render states together instead of adding pass-through wrappers.
+
 Read the approved feature spec when one exists. For a new feature, use the [feature delivery map](feature-delivery.md) and installed Spec Kit skills to refine behavior, produce a plan, and identify selectable tasks. Settle material behavior and acceptance criteria with the user before implementing dependent work; a generated spec does not make speculative requirements binding. Superpowers helps with discovery and execution, while Spec Kit owns the spec, plan, and task list. When adding or changing a building block, consult only the relevant category of the [code inventory](code-inventory.md); for UI selection follow [UI development](ui.md). Keep implementation within assigned tasks and respect the [feature boundaries](architecture.md#dependencies). Add meaningful tests supported by the current setup when task risk warrants them; do not invent an undecided UI test framework or test implementation details. Update the owning documentation when a decision or rule changes.
 
 ## 2. Verify

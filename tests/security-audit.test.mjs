@@ -18,7 +18,7 @@ const report = (...entries) => ({
   metadata: { vulnerabilities: { high: entries.length } },
 });
 
-test("a named package is reported but does not block the audit", () => {
+void test("a named package is reported but does not block the audit", () => {
   const exceptions = { picomatch: "No patch yet" };
   const result = classifyAudit(report(advisory("picomatch")), exceptions);
   assert.equal(result.allowed.length, 1);
@@ -26,7 +26,7 @@ test("a named package is reported but does not block the audit", () => {
   assert.equal(reportAudit(report(advisory("picomatch")), exceptions), 0);
 });
 
-test("a different high or critical advisory blocks the audit", () => {
+void test("a different high or critical advisory blocks the audit", () => {
   const exceptions = { picomatch: "No patch yet" };
   const result = classifyAudit(
     report(advisory("picomatch"), advisory("other", "critical")),
@@ -39,7 +39,7 @@ test("a different high or critical advisory blocks the audit", () => {
   assert.equal(reportAudit(report(advisory("other", "critical")), exceptions), 1);
 });
 
-test("an invalid report or exception list fails closed", () => {
+void test("an invalid report or exception list fails closed", () => {
   assert.throws(() => classifyAudit({}, {}), /Unexpected pnpm audit report/);
   assert.throws(() => classifyAudit(report(), { picomatch: "" }), /Invalid audit exception/);
   assert.throws(
@@ -48,7 +48,7 @@ test("an invalid report or exception list fails closed", () => {
   );
 });
 
-test("registry and pnpm errors fail closed rather than passing as clean scans", () => {
+void test("registry and pnpm errors fail closed rather than passing as clean scans", () => {
   assert.throws(
     () => parseAuditResult({ status: 1, stdout: "registry error" }),
     /did not return JSON/,

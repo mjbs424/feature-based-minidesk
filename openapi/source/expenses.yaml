@@ -1,5 +1,5 @@
 paths:
-  /api/minidesk/v1/expenses:
+  /expenses:
     get:
       operationId: listExpenses
       summary: List expenses
@@ -62,18 +62,12 @@ paths:
       operationId: createExpense
       summary: Create expense
       parameters:
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: Idempotency-Key
           in: header
           required: false
           schema:
             type: string
-          description: Optional retry key, scoped to this route and dataset.
+          description: Optional retry key, scoped to this route and current generation.
       requestBody:
         required: true
         content:
@@ -108,7 +102,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/expenses/summary:
+  /expenses/summary:
     get:
       operationId: getExpenseSummary
       summary: Get monthly expense summary
@@ -141,7 +135,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/expenses/categories:
+  /expenses/categories:
     get:
       operationId: getExpenseCategoriesSummary
       summary: Get monthly expense category totals
@@ -174,7 +168,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/expenses/{expenseId}:
+  /expenses/{expenseId}:
     get:
       operationId: getExpense
       summary: Get expense
@@ -216,12 +210,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -266,12 +254,6 @@ paths:
           required: true
           schema:
             type: string
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: true
@@ -297,7 +279,7 @@ paths:
           $ref: "#/components/responses/ServerError"
         "503":
           $ref: "#/components/responses/DatabaseUnavailable"
-  /api/minidesk/v1/budgets/{month}:
+  /budgets/{month}:
     get:
       operationId: getBudget
       summary: Get monthly budget
@@ -339,12 +321,6 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/Month"
-        - name: X-Minidesk-Dataset-Id
-          in: header
-          required: true
-          schema:
-            type: string
-          description: Current datasetId from GET /api/minidesk/v1/demo.
         - name: If-Match
           in: header
           required: false

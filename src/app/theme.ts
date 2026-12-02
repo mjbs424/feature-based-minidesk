@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
+export type StoryThemeControl = { theme: Theme; toggleTheme: () => void };
+export const StoryThemeContext = createContext<StoryThemeControl | null>(null);
+
 const storageKey = "minidesk-theme";
 const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
 

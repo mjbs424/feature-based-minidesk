@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { StoryThemeContext } from "../src/app/StoryThemeContext";
+import { StoryThemeContext } from "../src/app/theme";
 
 export function ThemePreview({ Story, theme, onThemeChange }) {
   useLayoutEffect(() => {

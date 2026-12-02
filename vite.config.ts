@@ -1,13 +1,52 @@
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig, lazyPlugins, loadEnv } from "vite-plus";
 import { fileURLToPath } from "node:url";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { visualizer } from "rollup-plugin-visualizer";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "vite-plus/test/browser-playwright";
+
+const browserChannel =
+  process.env.PLAYWRIGHT_CHANNEL ??
+  loadEnv("test", process.cwd(), "PLAYWRIGHT_").PLAYWRIGHT_CHANNEL;
 
 // https://vite.dev/config/
 export default defineConfig({
+  test: {
+    api: { host: "127.0.0.1" },
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      reportsDirectory: "coverage/to-do",
+      include: [
+        "src/features/to-do/components/ToDoEdit.tsx",
+        "src/features/to-do/components/ToDoSection.tsx",
+        "src/features/to-do/components/ToDoRow.tsx",
+        "src/features/to-do/components/ToDoCategoryField.tsx",
+      ],
+    },
+    projects: [
+      {
+        extends: true,
+        plugins: [
+          storybookTest({ configDir: ".storybook", tags: { include: ["to-do-coverage"] } }),
+        ],
+        test: {
+          name: "to-do",
+          fileParallelism: false,
+          testTimeout: 15000,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ launchOptions: { channel: browserChannel } }),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
