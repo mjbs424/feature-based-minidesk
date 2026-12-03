@@ -92,8 +92,10 @@ Bundle-size runs independently of deployment and smoke; Lighthouse waits only
 for a successful Preview deployment. Each check can report its actual result
 without being skipped because another independent check failed.
 
-The workflow name identifies this same-run pipeline so an existing listener for
-the former workflow name does not start a duplicate deployment during migration.
+The pipeline entrypoint is `.github/workflows/minidesk-ci.yml`, with its own
+GitHub workflow identity. Verify the run's workflow path, event and commit when
+diagnosing delivery failures; its display name alone does not identify the
+script revision that executed.
 Preview cleanup on PR closure remains a separate trusted operation and never
 executes PR code. Verify CI, smoke, Preview, bundle-size and Lighthouse results
 on the submitted commit before merging.

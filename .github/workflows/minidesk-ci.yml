@@ -1,5 +1,7 @@
 name: MiniDesk CI
 
+# A separate file gives this pipeline its own workflow identity on GitHub.
+
 on:
   pull_request:
     branches: [main]

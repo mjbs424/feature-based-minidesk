@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { parse } from "yaml";
 
 const readWorkflow = (name) =>
   parse(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), "utf8"));
-const ci = readWorkflow("ci");
+const ci = readWorkflow("minidesk-ci");
 const deployment = readWorkflow("deploy");
 const context = (event, repository = "owner/repo", ref = "refs/heads/main") => ({
   event_name: event,
@@ -17,6 +17,7 @@ const context = (event, repository = "owner/repo", ref = "refs/heads/main") => (
 const runs = (job, github) => Boolean(runInNewContext(job.if, { github }, { timeout: 100 }));
 
 void test("deployment uses the current workflow run without the old main listener", () => {
+  assert.equal(existsSync(new URL("../.github/workflows/ci.yml", import.meta.url)), false);
   assert.notEqual(ci.name, "Check and package");
   assert.ok(deployment.on.workflow_call);
   assert.equal(deployment.on.workflow_run, undefined);
