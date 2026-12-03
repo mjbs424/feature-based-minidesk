@@ -4,6 +4,8 @@ import { useState } from "react";
 import { taskQueryKey } from "../services/to-do.hooks";
 import { ToDoFilters } from "../components/ToDoFilters";
 import { ToDoStoryRouter } from "./ToDoStoryRouter";
+import { installToDoStoryApi } from "./to-do-story-api";
+import { expect, userEvent, within } from "storybook/test";
 
 function ToDoFiltersPreview() {
   const [queryClient] = useState(() => {
@@ -33,6 +35,7 @@ const meta = {
   title: "To-do/ToDoFilters",
   component: ToDoFiltersPreview,
   parameters: { layout: "fullscreen" },
+  beforeEach: () => installToDoStoryApi().restore,
 } satisfies Meta<typeof ToDoFiltersPreview>;
 
 export default meta;
@@ -43,5 +46,15 @@ export const DesktopLight: Story = {
 };
 
 export const MobileDark: Story = {
+  tags: ["to-do-coverage"],
   globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overview = await canvas.findByRole("button", { name: "Overview" });
+    await expect(overview).toBeVisible();
+    await expect(overview).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Today" }));
+    await userEvent.click(overview);
+    await expect(overview).toHaveAttribute("aria-pressed", "true");
+  },
 };

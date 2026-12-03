@@ -6,10 +6,12 @@ import { ToDoStoryRouter } from "./ToDoStoryRouter";
 export function ToDoApiPreview({
   state = "loaded",
   data,
+  initialSearch,
   children,
 }: {
   state?: "loaded" | "loading" | "error";
   data: unknown;
+  initialSearch?: string;
   children: ReactNode;
 }) {
   const [queryClient] = useState(
@@ -28,7 +30,7 @@ export function ToDoApiPreview({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ToDoStoryRouter>{children}</ToDoStoryRouter>
+      <ToDoStoryRouter initialSearch={initialSearch}>{children}</ToDoStoryRouter>
     </QueryClientProvider>
   );
 }

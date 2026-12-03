@@ -4,7 +4,12 @@ import { pageViews } from "../services/to-do.types";
 const pageViewSchema = z.enum(pageViews);
 export const toDoSearchSchema = z.object({
   view: pageViewSchema.optional().catch(undefined),
-  q: z.string().trim().min(1).max(160).optional().catch(undefined),
+  q: z
+    .preprocess(
+      (value) => (typeof value === "number" || typeof value === "boolean" ? String(value) : value),
+      z.string().trim().min(1).max(160).optional(),
+    )
+    .catch(undefined),
   categoryId: z.string().min(1).optional().catch(undefined),
 });
 

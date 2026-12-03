@@ -6,12 +6,15 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 
 function ToDoCategoryFilterPreview({
   state = "loaded",
+  initialCategoryId,
 }: {
   state?: "loaded" | "loading" | "error";
+  initialCategoryId?: string;
 }) {
   return (
     <ToDoApiPreview
       state={state}
+      initialSearch={initialCategoryId ? `categoryId=${initialCategoryId}` : undefined}
       data={{ items: [{ id: "personal", label: "Personal", isDefault: true }] }}
     >
       <ToDoCategoryFilter />
@@ -25,8 +28,9 @@ const meta = {
   parameters: { layout: "centered" },
   beforeEach: () => {
     const previous = client.getConfig();
+    const previousFetch = previous.fetch;
     return () => {
-      client.setConfig(previous);
+      client.setConfig({ ...previous, fetch: previousFetch });
     };
   },
 } satisfies Meta<typeof ToDoCategoryFilterPreview>;
@@ -71,6 +75,24 @@ export const ErrorRetry: Story = {
       expect(body.getByRole("button", { name: "Retry categories" })).toHaveFocus(),
     );
     await userEvent.keyboard("{Enter}");
+  },
+};
+
+export const ClearCategoryAfterLoadFailure: Story = {
+  tags: ["to-do-coverage"],
+  args: { state: "error", initialCategoryId: "personal" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", {
+        name: "Categories could not load; category filter active",
+      }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: "Clear category filter" }));
+    await expect(
+      await canvas.findByRole("button", { name: "Categories could not load" }),
+    ).toBeVisible();
   },
 };
 

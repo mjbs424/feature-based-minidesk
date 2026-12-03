@@ -48,6 +48,8 @@ export function ToDoUpsert({
     control,
     register,
     clearErrors,
+    getFieldState,
+    setError,
     setValue,
     trigger,
     formState: { errors },
@@ -61,7 +63,17 @@ export function ToDoUpsert({
     name: "endTime",
     control,
   });
-  const fieldError = (name: keyof TaskDraft) => errors[name]?.message || error?.fields?.[name];
+  const fieldError = (name: keyof TaskDraft) => errors[name]?.message;
+
+  useEffect(() => {
+    Object.entries(error?.fields ?? {}).forEach(([name, message]) => {
+      if (name in emptyDraft) setError(name as keyof TaskDraft, { type: "server", message });
+    });
+  }, [error, setError]);
+
+  function clearServerError(name: keyof TaskDraft) {
+    if (getFieldState(name).error?.type === "server") clearErrors(name);
+  }
 
   const submit = form.handleSubmit(onSubmit);
 
@@ -90,14 +102,14 @@ export function ToDoUpsert({
           autoFocus
           maxLength={160}
           placeholder="What needs to be done?"
-          {...register("title")}
+          {...register("title", { onChange: () => clearServerError("title") })}
         />
         <TextareaField
           label="Notes"
           error={fieldError("notes")}
           maxLength={2000}
           placeholder="Add details (optional)"
-          {...register("notes")}
+          {...register("notes", { onChange: () => clearServerError("notes") })}
         />
         <ToDoCategoryField serverError={fieldError("categoryId")} />
         <DateInput

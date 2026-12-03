@@ -18,6 +18,7 @@ import { client } from "@/shared/api/api-client";
 
 function installShellStoryApi() {
   const previous = client.getConfig();
+  const previousFetch = previous.fetch;
   client.setConfig({
     fetch: async (input) => {
       const request = new Request(input);
@@ -44,7 +45,7 @@ function installShellStoryApi() {
       });
     },
   });
-  return () => client.setConfig(previous);
+  return () => client.setConfig({ ...previous, fetch: previousFetch });
 }
 
 function StoryAppShell() {

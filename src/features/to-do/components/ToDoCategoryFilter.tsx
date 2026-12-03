@@ -38,12 +38,19 @@ export function ToDoCategoryFilter() {
               type="button"
               variant="destructive"
               size="icon-lg"
-              className="size-11"
-              aria-label="Categories could not load"
+              className="relative size-11"
+              aria-label={
+                categoryId
+                  ? "Categories could not load; category filter active"
+                  : "Categories could not load"
+              }
             />
           }
         >
           <AlertCircle aria-hidden="true" />
+          {categoryId && (
+            <Check aria-hidden="true" className="absolute top-0 right-0 size-3 bg-background" />
+          )}
         </PopoverTrigger>
         <PopoverContent
           align="end"
@@ -54,6 +61,16 @@ export function ToDoCategoryFilter() {
           <Button className="mt-3 w-full" size="sm" onClick={() => void categoriesQuery.refetch()}>
             <RotateCw aria-hidden="true" /> Retry categories
           </Button>
+          {categoryId && (
+            <Button
+              className="mt-2 w-full"
+              size="sm"
+              variant="outline"
+              onClick={() => setCategoryId("")}
+            >
+              Clear category filter
+            </Button>
+          )}
         </PopoverContent>
       </Popover>
     );

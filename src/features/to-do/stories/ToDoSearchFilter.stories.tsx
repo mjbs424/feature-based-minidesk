@@ -43,3 +43,17 @@ export const ClosedActiveSearch: Story = {
     await expect(canvas.queryByRole("search")).not.toBeInTheDocument();
   },
 };
+
+export const NumericQueryStaysText: Story = {
+  tags: ["to-do-coverage"],
+  args: { initialQuery: "123" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = await canvas.findByRole("searchbox", { name: "Search tasks" });
+    await expect(input).toHaveValue("123");
+    await userEvent.click(canvas.getByRole("button", { name: "Apply search" }));
+    await expect(
+      canvas.getByRole("button", { name: "Close search; Search active: 123" }),
+    ).toBeVisible();
+  },
+};

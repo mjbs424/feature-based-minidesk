@@ -6,12 +6,14 @@ type Handler = (request: Request) => Response | Promise<Response>;
 
 export function installToDoStoryApi() {
   const previous = client.getConfig();
+  const previousFetch = previous.fetch;
   const requests: Request[] = [];
   const routes = new Map<string, Handler>();
   let task = structuredClone(storyTask);
 
   routes.set("GET /task-categories", () => Response.json({ items: storyCategories }));
   routes.set("GET /tasks", () => Response.json({ items: [task], nextCursor: null }));
+  routes.set("POST /tasks", () => Response.json(task, { status: 201 }));
   routes.set(`GET /tasks/${task.id}`, () => Response.json(task));
   routes.set(`PATCH /tasks/${task.id}`, async (request) => {
     const patch = (await request.json()) as TaskPatch;
@@ -50,7 +52,7 @@ export function installToDoStoryApi() {
       task = value;
     },
     restore(this: void) {
-      client.setConfig(previous);
+      client.setConfig({ ...previous, fetch: previousFetch });
     },
   };
 }

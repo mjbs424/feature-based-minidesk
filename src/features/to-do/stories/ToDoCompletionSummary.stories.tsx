@@ -21,8 +21,9 @@ const meta = {
   parameters: { layout: "centered" },
   beforeEach: () => {
     const previous = client.getConfig();
+    const previousFetch = previous.fetch;
     return () => {
-      client.setConfig(previous);
+      client.setConfig({ ...previous, fetch: previousFetch });
     };
   },
 } satisfies Meta<typeof ToDoCompletionSummaryPreview>;

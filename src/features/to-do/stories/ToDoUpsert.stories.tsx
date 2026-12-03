@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { useState } from "react";
 import { taskQueryKey } from "../services/to-do.hooks";
 import type { Task } from "@/shared/api/generated/types.gen";
@@ -7,6 +8,7 @@ import { ApiError } from "@/shared/api/api-error";
 import { Button } from "@/shared/ui/button";
 import { storyCategories, storyTask } from "./fixtures/to-do-story-fixtures";
 import { ToDoUpsert } from "../components/ToDoUpsert";
+import { installToDoStoryApi } from "./to-do-story-api";
 import type { TaskDraft } from "../schemas/to-do.schema";
 
 const storyTaskDraft: TaskDraft = {
@@ -56,16 +58,24 @@ const meta = {
   component: ToDoUpsertPreview,
   args: {},
   parameters: { layout: "centered" },
+  beforeEach: () => installToDoStoryApi().restore,
 } satisfies Meta<typeof ToDoUpsertPreview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Add: Story = {};
 export const Edit: Story = { args: { task: storyTask } };
 export const ServerError: Story = {
+  tags: ["to-do-coverage"],
   args: {
     error: new ApiError("VALIDATION_ERROR", "Review the marked fields.", 422, {
       title: "This title is unavailable.",
     }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("This title is unavailable.")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Title" }), "Updated title");
+    await expect(canvas.queryByText("This title is unavailable.")).not.toBeInTheDocument();
   },
 };
 export const MobileDark: Story = {

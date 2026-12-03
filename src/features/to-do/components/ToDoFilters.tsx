@@ -24,9 +24,7 @@ export function ToDoFilters() {
           {viewButtons.map(({ id, label }) => (
             <Button
               key={id}
-              className={
-                id === "overview" ? "hidden lg:inline-flex" : "h-14 justify-between lg:h-9"
-              }
+              className="h-14 justify-between lg:h-9"
               variant={view === id ? "default" : "outline"}
               aria-pressed={view === id}
               onClick={() => setView(id)}
