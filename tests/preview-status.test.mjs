@@ -34,7 +34,7 @@ function fixture(state, { artifact = manifest, pull = pr } = {}) {
   return { env: { ...env, PREVIEW_STATE: state }, read, request, posts };
 }
 
-test("successful deployment reports on head and checked merge commit with the preview URL", async () => {
+void test("successful deployment reports on head and checked merge commit with the preview URL", async () => {
   const data = fixture("success");
   await reportPreviewStatus(data);
   assert.deepEqual(
@@ -53,7 +53,7 @@ test("successful deployment reports on head and checked merge commit with the pr
   );
 });
 
-test("deployment failure points to the workflow and never reports success", async () => {
+void test("deployment failure points to the workflow and never reports success", async () => {
   const data = fixture("failure");
   await reportPreviewStatus(data);
   assert.equal(data.posts.length, 2);
@@ -61,7 +61,7 @@ test("deployment failure points to the workflow and never reports success", asyn
   assert.equal(data.posts[0].target_url, "https://github.com/owner/repo/actions/runs/123");
 });
 
-test("fork Function skip closes preview status without claiming a deployed URL", async () => {
+void test("fork Function skip closes preview status without claiming a deployed URL", async () => {
   const data = fixture("skipped");
   data.env.RUN_HEAD_REPO = "contributor/repo";
   data.env.PREVIEW_URL = "";
@@ -85,19 +85,19 @@ test("fork Function skip closes preview status without claiming a deployed URL",
   assert.ok(data.posts.every((post) => post.target_url.includes("/actions/runs/")));
 });
 
-test("rejects an artifact for another commit before posting any status", async () => {
+void test("rejects an artifact for another commit before posting any status", async () => {
   const data = fixture("success", { artifact: { ...manifest, sha: "c".repeat(40) } });
   await assert.rejects(reportPreviewStatus(data), /Artifact does not match/);
   assert.equal(data.posts.length, 0);
 });
 
-test("does not report on an obsolete PR", async () => {
+void test("does not report on an obsolete PR", async () => {
   const data = fixture("success", { pull: { ...pr, head: { ...pr.head, sha: "c".repeat(40) } } });
   await reportPreviewStatus(data);
   assert.equal(data.posts.length, 0);
 });
 
-test("does not report on a new merge commit that was not checked", async () => {
+void test("does not report on a new merge commit that was not checked", async () => {
   const data = fixture("pending", { pull: { ...pr, merge_commit_sha: "c".repeat(40) } });
   await reportPreviewStatus(data);
   assert.deepEqual(

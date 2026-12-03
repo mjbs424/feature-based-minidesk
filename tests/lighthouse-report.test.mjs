@@ -14,7 +14,7 @@ const result = (score, url = preview) => ({
   ),
 });
 
-test("uses the median of three preview measurements", () => {
+void test("uses the median of three preview measurements", () => {
   const scores = summarizeLighthouse([result(0.9), result(0.6), result(0.8)], preview);
   assert.deepEqual(scores, {
     performance: 80,
@@ -24,7 +24,7 @@ test("uses the median of three preview measurements", () => {
   });
 });
 
-test("rejects incomplete reports and redirects outside the preview", () => {
+void test("rejects incomplete reports and redirects outside the preview", () => {
   assert.throws(() => summarizeLighthouse([result(1)], preview), /three Lighthouse reports/);
   assert.throws(
     () =>
@@ -33,7 +33,7 @@ test("rejects incomplete reports and redirects outside the preview", () => {
   );
 });
 
-test("strict PR SEO threshold fails while trusted baseline passes", () => {
+void test("strict PR SEO threshold fails while trusted baseline passes", () => {
   const scores = { performance: 100, accessibility: 91, "best-practices": 100, seo: 45 };
   const trusted = { performance: 90, accessibility: 90, "best-practices": 90, seo: 40 };
   const strict = { ...trusted, seo: 70 };
@@ -50,7 +50,7 @@ test("strict PR SEO threshold fails while trusted baseline passes", () => {
   );
 });
 
-test("reports pre-publication errors without overwriting a published score result", async () => {
+void test("reports pre-publication errors without overwriting a published score result", async () => {
   const published = [];
   const error = new Error("Threshold is below the trusted policy");
   await assert.rejects(

@@ -3,11 +3,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { removePrDeployments, vercel } from "./cleanup.mjs";
 import { assertTrustedBuildOutputConfig } from "./build-output-config.mjs";
-import {
-  isUntrustedFunctionPreview,
-  resolveTrustedPrNumber,
-  validateDeployArtifact,
-} from "./deploy-artifact.mjs";
+import { isUntrustedFunctionPreview, validateDeployArtifact } from "./deploy-artifact.mjs";
 
 const repo = process.env.GITHUB_REPOSITORY;
 const [owner, name] = (repo ?? "").split("/");
@@ -33,19 +29,11 @@ async function github(route, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
-const trustedPrNumber =
-  runEvent === "pull_request"
-    ? await resolveTrustedPrNumber(github, {
-        prNumber: process.env.RUN_PR_NUMBER,
-        headSha: sha,
-        headRepository: process.env.RUN_HEAD_REPO,
-        headBranch: process.env.RUN_HEAD_BRANCH,
-      })
-    : null;
 const prNumber = validateDeployArtifact(manifest, {
   event: runEvent,
   headSha: sha,
-  prNumber: trustedPrNumber,
+  prNumber: process.env.RUN_PR_NUMBER,
+  buildSha: process.env.RUN_BUILD_SHA,
   repository: repo,
   headRepository: process.env.RUN_HEAD_REPO,
 });

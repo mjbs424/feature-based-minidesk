@@ -36,6 +36,6 @@ When an architecture, tool, technology, or workflow choice has meaningful altern
 
 ## Change discipline
 
-The task owner updates only the affected source documents in the same PR. Change `AGENTS.md` only when the always-needed rules or document selection map change. Check links and remove outdated statements rather than adding a second explanation elsewhere.
+The task owner updates only the affected source documents in the same PR. Change `AGENTS.md` only when the always-needed rules or document selection map change. Check links and remove outdated statements rather than adding a second explanation elsewhere. When behavior or a module is deleted, remove its obsolete descriptions and tasks from current-state documentation; describe the current behavior directly instead of listing removed mechanisms or stating that they no longer exist.
 
 Research reports are evidence, not binding instructions. State unresolved choices plainly. For a repeatable ambiguity, ask the user and record the answer in the owning document or skill before applying it broadly. Keep examples and paths accurate against the repository, and avoid empty folders made only to illustrate a possible architecture. The task owner checks these properties with the [documentation self-review brief](documentation-review.md) whenever a document changes.

@@ -69,7 +69,7 @@ async function checkAsset(asset, origin, secret, request) {
 
 function referencedBuildAssets(javascript, base) {
   return [
-    ...javascript.matchAll(/["'`]((?:\.\/|\/)?(?:assets\/)?[A-Za-z0-9_-]+\.(?:js|css))["'`]/g),
+    ...javascript.matchAll(/["'`]((?:\.\/|\/)?(?:assets\/)?[A-Za-z0-9_~-]+\.(?:js|css))["'`]/g),
   ].map(
     ([, reference]) => new URL(reference.startsWith("assets/") ? `/${reference}` : reference, base),
   );
@@ -133,21 +133,21 @@ async function checkStaticIcon(url, secret, request) {
   checkSecurityHeaders(iconResponse, icon.pathname);
 }
 
-function isValidMiniDeskDemo(body) {
-  const serverNow = Date.parse(body?.serverNow);
-  const resetAt = Date.parse(body?.resetAt);
-  return [
-    typeof body?.datasetId === "string",
-    body?.currency === "USD",
-    body?.timeZone === "UTC",
-    Number.isFinite(serverNow),
-    Number.isFinite(resetAt),
-    resetAt > serverNow,
-  ].every(Boolean);
+function isValidMiniDeskApi(body) {
+  return (
+    Array.isArray(body?.items) &&
+    body.items.length > 0 &&
+    body.items.every(
+      (item) =>
+        typeof item?.id === "string" &&
+        typeof item?.label === "string" &&
+        typeof item?.isDefault === "boolean",
+    )
+  );
 }
 
 async function checkMiniDeskApi(url, secret, request) {
-  const endpoint = new URL("/api/minidesk/v1/demo", url);
+  const endpoint = new URL("/api/minidesk/v1/task-categories", url);
   const response = await requestOnOrigin(endpoint, url.origin, secret, request);
   const contentType = (response.headers.get("content-type") ?? "")
     .split(";", 1)[0]
@@ -159,7 +159,7 @@ async function checkMiniDeskApi(url, secret, request) {
       `MiniDesk API returned unexpected headers: Content-Type=${contentType || "missing"}; Cache-Control=${cacheControl ?? "missing"}`,
     );
   const body = await response.json();
-  if (!isValidMiniDeskDemo(body)) throw new Error("MiniDesk API returned an invalid demo response");
+  if (!isValidMiniDeskApi(body)) throw new Error("MiniDesk API returned invalid task categories");
   checkSecurityHeaders(response, endpoint.pathname);
 }
 

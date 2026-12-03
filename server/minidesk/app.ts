@@ -10,7 +10,7 @@ import {
 } from "./expenses.js";
 import { action, active, discard, reconcile, sessions, start, summary } from "./focus.js";
 import { ingest, overview } from "./rum.js";
-import { idempotent, ok, query, rateLimit, readBody, requireDataset, type Result } from "./http.js";
+import { idempotent, ok, query, rateLimit, readBody, type Result } from "./http.js";
 import { withState, type Context } from "./store.js";
 
 async function route(
@@ -22,16 +22,6 @@ async function route(
 ): Promise<Result> {
   const method = request.method;
   if (method === "GET") {
-    if (path === "demo") {
-      query(url, []);
-      return ok({
-        datasetId: context.datasetId,
-        timeZone: "UTC",
-        currency: "USD",
-        serverNow: context.now.toISOString(),
-        resetAt: context.resetAt,
-      });
-    }
     if (path === "task-categories" || path === "expense-categories") {
       query(url, []);
       return categories(context, path === "task-categories" ? "task" : "expense", method);
@@ -61,7 +51,6 @@ async function route(
   }
 
   if (method !== "GET") {
-    requireDataset(request, context);
     if (method !== "POST") rateLimit(context);
   }
 

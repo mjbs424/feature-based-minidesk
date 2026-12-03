@@ -74,6 +74,19 @@
 }
 
 @theme inline {
+  --spacing-safe-top: max(1rem, env(safe-area-inset-top));
+  --spacing-safe-bottom: max(1rem, env(safe-area-inset-bottom));
+  --spacing-mobile-sheet: 94dvh;
+  --spacing-sidebar: calc(100dvh - 2rem);
+  --container-inset: calc(100% - 2rem);
+  --container-inset-viewport: calc(100vw - 2rem);
+  --radius-sheet: 2rem;
+  --radius-control-xs: min(var(--radius-md), 10px);
+  --radius-control-sm: min(var(--radius-md), 12px);
+  --text-control-sm: 0.8rem;
+  --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+  --shadow-surface: var(--surface-shadow);
+  --shadow-surface-strong: var(--surface-shadow-strong);
   --font-heading: var(--font-sans);
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -114,6 +127,22 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@utility grid-cols-shell {
+  grid-template-columns: 22rem minmax(0, 1fr);
+}
+
+@utility grid-cols-navigation {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+}
+
+@utility grid-rows-dialog-header {
+  grid-template-rows: auto 1fr;
+}
+
+@utility grid-rows-dialog-header-media {
+  grid-template-rows: auto auto 1fr;
 }
 
 .dark {

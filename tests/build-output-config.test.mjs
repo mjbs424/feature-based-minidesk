@@ -7,30 +7,34 @@ import {
   staticBuildOutputConfig,
 } from "../.github/scripts/build-output-config.mjs";
 
-test("rejects the old build output without security headers", () => {
+void test("rejects the old build output without security headers", () => {
   assert.throws(() => assertTrustedBuildOutputConfig({ version: 3 }), /Unexpected build output/);
 });
 
-test("accepts only the intended security headers on the new build output", () => {
+void test("accepts only the intended security headers on the new build output", () => {
   assert.equal(assertTrustedBuildOutputConfig(miniDeskBuildOutputConfig), "minidesk");
+  assert.match(
+    miniDeskBuildOutputConfig.routes[0].headers["Content-Security-Policy"],
+    /connect-src 'self';/,
+  );
 
   const altered = structuredClone(miniDeskBuildOutputConfig);
   altered.routes[0].headers["Content-Security-Policy"] = "default-src *";
   assert.throws(() => assertTrustedBuildOutputConfig(altered), /Unexpected build output/);
 });
 
-test("accepts the trusted static artifact during deployment migration", () => {
+void test("accepts the trusted static artifact during deployment migration", () => {
   assert.equal(assertTrustedBuildOutputConfig(staticBuildOutputConfig), "static");
   assert.equal(assertTrustedBuildOutputConfig(secureBuildOutputConfig), "static");
 });
 
-test("rejects artifact routes that could serve a different destination", () => {
+void test("rejects artifact routes that could serve a different destination", () => {
   const altered = structuredClone(miniDeskBuildOutputConfig);
   altered.routes[2].dest = "https://example.com";
   assert.throws(() => assertTrustedBuildOutputConfig(altered), /Unexpected build output/);
 });
 
-test("routes MiniDesk API before the filesystem and SPA fallback", () => {
+void test("routes MiniDesk API before the filesystem and SPA fallback", () => {
   assert.deepEqual(miniDeskBuildOutputConfig.routes.slice(1), [
     { src: "^/api/minidesk/v1/(.*)$", dest: "/api/minidesk/v1?__route=$1" },
     { src: "^/api/.*$", status: 404 },

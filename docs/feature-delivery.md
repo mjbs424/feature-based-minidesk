@@ -4,25 +4,34 @@ This is the project-level queue for the four planned pages. A project phase is a
 
 ## Current baseline and decision rules
 
-- The four frontend URLs and their coming-soon pages share one app shell. Storybook and the first shared shell control are installed; real feature behavior and frontend API integration do not yet exist. The approved product journeys are in [the blueprint](product-api-frontend-blueprint.md); per-feature Spec Kit artifacts are still future work. Feature agents use [OpenAPI](../openapi/minidesk.v1.json) for remote data and do not inspect the colocated demo backend.
+- The four frontend URLs share one app shell. To-do at `/` has real API integration and feature/shared stories; the other three pages remain coming-soon. [To-do artifacts](../specs/001-to-do/spec.md) own its behavior and implementation status. The [blueprint](product-api-frontend-blueprint.md) owns cross-feature rules and future journeys. Feature agents use [OpenAPI](../openapi/minidesk.v1.json) and do not inspect the colocated backend.
 - Storybook is approved for shared component variants and visual checks. Stories live beside shared controls; the shell's visual contract is in [design.md](design.md#phase-0-shell-contract).
 - [Architecture](architecture.md), [product](product.md), [design](design.md), [API](api.md), and [development](development.md) own their respective contracts. Existing decisions are constraints on planning. Propose any different framework, library, or architecture as a separate optional decision task with need, alternatives, integration cost, and evidence; do not silently replace the stack.
-- [Design.md](design.md) owns the supplied visual references and the missing monitoring reference.
+- [Design.md](design.md) owns the supplied visual references for all four feature pages.
 - A task that needs an unsettled product choice starts with a decision brief and acceptance scenarios. Continue with independent work, but do not implement the dependent behavior until the user settles that choice. Never invent an endpoint, data contract, persistence model, or global query policy.
 
 ## Phase 0 — shared layout and navigation
 
-| Task | Deliverable and acceptance evidence                                                                                                                                                                                                                                                                      |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1   | Compare all supplied layouts and document shell regions, navigation labels and destinations, mobile menu behavior, active state, theme behavior, and the missing monitoring reference. Resolve material design differences with the user; update `design.md`.                                            |
-| L2   | Implement one app-owned shell around the route outlet: desktop rail/sidebar/top utility area and mobile header/menu/content composition. Confirm direct visits and refreshes for all four URLs, back/forward navigation, active indication, keyboard operation, accessible names, and responsive widths. |
-| L3   | Build the first truly shared, domain-neutral UI primitives needed by the shell, using `components.json`, semantic tokens, and `src/shared/ui`. Inventory existing components before adding one. Add stories for every public variant and relevant interaction/state once Storybook is available.         |
-| L4   | Install and configure the approved Storybook, document light/dark and responsive stories, accessibility checks, and variant discovery, then verify its build and browser rendering.                                                                                                                      |
-| L5   | Verify the shell against the supplied desktop/mobile references in both themes, including the right inset of dark To-do, safe areas, navigation consistency, accessibility, and browser deep links. Record differences that need user decisions.                                                         |
+| Task | Deliverable and acceptance evidence                                                                                                                                                                                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| L1   | Compare all supplied layouts and document shell regions, navigation labels and destinations, mobile menu behavior, active state, theme behavior, and any missing feature references. Resolve material design differences with the user; update `design.md`.                                      |
+| L2   | Implement one app-owned shell around the route outlet: desktop rail/sidebar and mobile header/menu/content composition. Confirm direct visits and refreshes for all four URLs, back/forward navigation, active indication, keyboard operation, accessible names, and responsive widths.          |
+| L3   | Build the first truly shared, domain-neutral UI primitives needed by the shell, using `components.json`, semantic tokens, and `src/shared/ui`. Inventory existing components before adding one. Add stories for every public variant and relevant interaction/state once Storybook is available. |
+| L4   | Install and configure the approved Storybook, document light/dark and responsive stories, accessibility checks, and variant discovery, then verify its build and browser rendering.                                                                                                              |
+| L5   | Verify the shell against the supplied desktop/mobile references in both themes, including the right inset of dark To-do, safe areas, navigation consistency, accessibility, and browser deep links. Record differences that need user decisions.                                                 |
 
 **Gate:** The shell is a single reusable route composition; feature pages render inside it without recreating navigation. The shared component inventory and chosen visual contract are discoverable. L1 precedes visual implementation; the L4 decision and its visual contract precede the first reusable control's completion.
 
 ## Phase 1 — To-do
+
+**Current status (2026-12-02):** The feature implementation is present. The
+[task checklist](../specs/001-to-do/tasks.md) records implemented
+work; [verification](../specs/001-to-do/verification.md) records evidence and
+release limitations. The user deferred selection and completion of the
+Storybook-centered test ecosystem, integration/browser coverage, accessibility
+automation and visual baselines to the next assignment after this delivery.
+TD4 and exact-head CI/Preview acceptance remain open; implementation presence
+does not close those gates.
 
 | Task | Deliverable and acceptance evidence                                                                                                                                                                                                                                                                                                                         |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,12 +60,12 @@ This is the project-level queue for the four planned pages. A project phase is a
 
 ## Phase 4 — Real-user monitoring
 
-| Task | Deliverable and acceptance evidence                                                                                                                                                                                                              |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| RM1  | Define audience, questions answered, metrics and definitions, collection/consent boundaries, data source, retention, aggregation, privacy, and empty/error behavior. Produce a visual direction with the user because no reference image exists. |
-| RM2  | Produce and analyze Spec Kit spec/plan/tasks using only approved metrics and source contracts in the blueprint. Record how the page fits the existing shell and design system; introduce no telemetry SDK without a separate decision.           |
-| RM3  | Implement the approved smallest useful monitoring view in `src/features/real-user-monitoring`. Reuse shared display controls and only the API layers backed by a real contract.                                                                  |
-| RM4  | Verify metric definitions and data states against fixtures or a contracted source, plus responsive/themed UI, accessibility, performance, browser flow, and review evidence.                                                                     |
+| Task | Deliverable and acceptance evidence                                                                                                                                                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RM1  | Define audience, questions answered, metrics and definitions, collection/consent boundaries, data source, retention, aggregation, privacy, and empty/error behavior. Review the monitoring visual references with the user and settle the direction. |
+| RM2  | Produce and analyze Spec Kit spec/plan/tasks using only approved metrics and source contracts in the blueprint. Record how the page fits the existing shell and design system; introduce no telemetry SDK without a separate decision.               |
+| RM3  | Implement the approved smallest useful monitoring view in `src/features/real-user-monitoring`. Reuse shared display controls and only the API layers backed by a real contract.                                                                      |
+| RM4  | Verify metric definitions and data states against fixtures or a contracted source, plus responsive/themed UI, accessibility, performance, browser flow, and review evidence.                                                                         |
 
 ## How a new feature enters the queue
 

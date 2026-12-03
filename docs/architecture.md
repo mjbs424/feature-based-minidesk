@@ -11,12 +11,11 @@ src/
     to-do/                     # Example feature; use the same shape for expenses, focus, etc.
       ToDoPage.tsx              # Page composition and visible UI
       components/               # UI specific to To-do
-      hooks/to-do.hooks.ts      # Query/mutation hooks and query keys when needed
-      api/to-do.endpoints.ts    # HTTP calls and endpoint paths
-      api/to-do.service.ts      # Feature-specific response mapping and operations
-      schemas/                  # Runtime validation and form schemas specific to To-do
-      model/                    # Feature-specific types and domain logic
-      lib/                      # Feature-specific utilities, when needed
+      hooks/                    # Feature interaction and routing hooks
+      services/                 # API operations, query hooks, related types, and request state context
+      schemas/                  # Feature validation schemas and inferred input types
+      utils/                    # Small pure helpers and transformations
+      stories/                  # Feature Storybook stories and their fixtures/
   shared/
     api/                       # Generated HTTP client, SDK, and OpenAPI types
     ui/                        # Reusable UI primitives, including shadcn components
@@ -46,7 +45,8 @@ see [design.md](design.md) for visual direction.
 ## Ownership and naming
 
 `src/app` owns application bootstrap, the single stable TanStack Query client and
-provider, and top-level composition.
+provider, and top-level composition. The API server owns the active shared data
+generation and any reset due before handling a request.
 `src/routes` owns URL-to-page adapters, not feature behavior. Each feature owns its
 page, feature-specific UI, domain rules, state, validation, and API operations.
 `shared` is for code that is independent of any feature's domain vocabulary;
@@ -56,10 +56,26 @@ instead of importing feature code. Do not use `shared` as a re-export path aroun
 the feature import rules.
 
 Use lowercase kebab-case for feature directories and URL segments, and PascalCase
-for React components. Give modules names that describe their role within the
-feature, such as `tasks.endpoints.ts`; keep tests beside the code they cover.
+for React components. Every feature-owned React component must start with its
+feature name in both its exported component name and filename (for example,
+`ToDoSection` in `ToDoSection.tsx`). Feature module filenames use the same
+feature name in kebab-case (for example, `to-do.hooks.ts` and
+`use-to-do-search-params.ts`); story filenames follow their component names.
+Give modules names that describe their role within the feature; keep tests
+beside the code they cover.
 Create folders only when they contain real code. Cross-feature imports remain
 forbidden even if both features happen to use the same data shape.
+
+Place feature files by responsibility: API endpoints, service operations, query
+hooks, and types or context tightly coupled to those operations belong in
+`services/`; interaction and routing hooks belong in `hooks/`;
+validation schemas and schema-derived input types belong in
+`schemas/`; pure helpers with no single service owner belong in `utils/`, while
+request-specific mapping and error adaptation may stay beside the owning service.
+Do not use `utils/` as a general storage folder for unrelated modules.
+Keep feature-owned Storybook stories in that feature's `stories/` directory,
+with story-only mock data under `stories/fixtures/`. Runtime components stay in
+`components/`; shared UI stories may stay with their shared controls.
 
 ## Route contract
 
@@ -80,12 +96,25 @@ page's behavior.
 URLs use lowercase kebab-case segments; stable identifiers go in path parameters
 and transient view state may go in search parameters. The current routes are
 `/` for To-do, `/expenses`, `/focus`, and `/real-user-monitoring`. They share
-the app shell and show coming-soon content until their feature specifications define behavior. The plugin
+the app shell; To-do is implemented and the other three pages remain coming-soon. The plugin
 is enabled for automatic route code splitting. Vite+ Oxfmt excludes the generated
 route tree through `fmt.ignorePatterns` in `vite.config.ts` because the router
 plugin owns that file's formatting. The Vercel Build Output API checks static files before
 rewriting unmatched paths to `/index.html`, so a direct browser visit can reach
 the client router.
+
+Use route search parameters for view, filter, and search choices that should be
+bookmarkable, shareable, or restored by browser navigation. Keep transient
+component-only interaction state local. Use React context only when multiple
+separate consumers need shared state that does not belong in the URL or server
+cache; do not mirror TanStack Query data in context.
+
+The root error boundary handles unexpected shell/root failures. The index route
+has a To-do error boundary so page failures can retain the surrounding shell.
+`RouteFailure` receives the router's `reset` callback to retry the boundary;
+ordinary request errors are handled in resource components rather than thrown
+into these boundaries. Form composition and error presentation conventions live
+in [UI development](ui.md#forms-and-action-feedback).
 
 ## Dependencies
 
@@ -112,7 +141,10 @@ When changing import-boundary rules or their include scope, audit affected impor
 ## API ownership
 
 Each feature owns its remote operations; `shared/api/generated` holds the generated
-HTTP client, SDK, and shared types. The mandatory request path, layer
+HTTP client, SDK, and shared types. To-do keeps its endpoint paths, service methods,
+and query/mutation hooks together under `services/`. Endpoint modules list URL paths
+only; services use those paths with the shared generated transport configured by
+`shared/api/api-client.ts` middleware. The mandatory request path, layer
 responsibilities, TanStack Query choice, and pending feature decisions live in
 [api.md](api.md). Create feature files only when a real operation needs
 them. Treat the API as external. Frontend `src/` must not import from top-level

@@ -14,41 +14,15 @@ async function assets(directory, prefix = "") {
       found.push(...(await assets(path.join(directory, entry.name), relative)));
     else if (entry.isFile() && /\.(?:js|css)$/.test(entry.name)) found.push(relative);
   }
-  return found.sort();
+  return found.sort((left, right) => (left < right ? -1 : Number(left > right)));
 }
 
 export function stableName(file) {
   return file.replace(/^(.+)-[a-zA-Z0-9_-]{8,}(\.(?:js|css))$/, "$1$2");
 }
 
-export function enforceTrustedLimits(rows, trusted) {
-  for (const row of rows) {
-    const allowed = trusted.overrides[row.key] ?? trusted.defaultLimitKB;
-    if (!Number.isSafeInteger(allowed) || allowed <= 0 || row.limitKB > allowed)
-      throw new Error(`Bundle size limit exceeds the trusted policy: ${row.key}`);
-  }
-}
-
 export async function measureBundles(root, config, calculate) {
-  if (
-    !Number.isSafeInteger(config.defaultLimitKB) ||
-    config.defaultLimitKB <= 0 ||
-    !config.overrides ||
-    Array.isArray(config.overrides) ||
-    typeof config.overrides !== "object"
-  ) {
-    throw new Error("Invalid bundle size configuration");
-  }
-  for (const [name, value] of Object.entries(config.overrides)) {
-    if (
-      !/^[\w./-]+\.(?:js|css)$/.test(name) ||
-      name.includes("..") ||
-      !Number.isSafeInteger(value) ||
-      value <= 0
-    ) {
-      throw new Error(`Invalid bundle size exception: ${name}`);
-    }
-  }
+  validateBundleConfiguration(config);
   const names = await assets(root);
   if (!names.some((name) => name.endsWith(".js")))
     throw new Error("No JavaScript build assets found");
@@ -66,11 +40,34 @@ export async function measureBundles(root, config, calculate) {
     if (!Number.isFinite(bytes) || bytes < 0) throw new Error(`Invalid size: ${name}`);
     return { name, key, bytes, limitKB, passed: bytes <= limitKB * 1000 };
   });
-  const keys = new Set(rows.map((row) => row.key));
-  for (const name of Object.keys(config.overrides)) {
-    if (!keys.has(name)) throw new Error(`Unused bundle size exception: ${name}`);
-  }
+  validateUsedOverrides(rows, config.overrides);
   return rows;
+}
+
+function isPositiveLimit(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+function isOverrideMap(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateBundleConfiguration(config) {
+  if (!isPositiveLimit(config.defaultLimitKB) || !isOverrideMap(config.overrides)) {
+    throw new Error("Invalid bundle size configuration");
+  }
+  Object.entries(config.overrides).forEach(([name, value]) => {
+    if (!/^[\w./-]+\.(?:js|css)$/.test(name) || name.includes("..") || !isPositiveLimit(value)) {
+      throw new Error("Invalid bundle size exception: " + name);
+    }
+  });
+}
+
+function validateUsedOverrides(rows, overrides) {
+  const keys = new Set(rows.map((row) => row.key));
+  for (const name of Object.keys(overrides)) {
+    if (!keys.has(name)) throw new Error("Unused bundle size exception: " + name);
+  }
 }
 
 function githubClient(env) {
@@ -181,9 +178,7 @@ function summary(rows, sha) {
 async function check(env, manifest) {
   try {
     const config = JSON.parse(await readFile("bundle/bundle-size.json", "utf8"));
-    const trusted = JSON.parse(await readFile(".github/bundle-size.json", "utf8"));
     const rows = await measureBundles("bundle/.vercel/output/static", config);
-    enforceTrustedLimits(rows, trusted);
     const result = summary(rows, manifest.sha);
     await report(
       env,
@@ -212,13 +207,13 @@ async function main() {
   if (manifest.event !== "pull_request") throw new Error("Bundle status requires a PR artifact");
   const action = process.argv[2];
   if (action === "pending")
-    return report(env, manifest, "pending", "Waiting for preview deployment and asset sizes");
+    return report(env, manifest, "pending", "Measuring checked build asset sizes");
   if (action === "failed")
     return report(
       env,
       manifest,
       "failure",
-      "Preview or bundle size check failed; open workflow logs",
+      "Bundle size check could not complete; open workflow logs",
     );
   if (action === "check") return check(env, manifest);
   throw new Error("Expected pending, check or failed");

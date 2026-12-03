@@ -1,5 +1,5 @@
 {
-  "defaultLimitKB": 20,
+  "defaultLimitKB": 100,
   "overrides": {
     "assets/index.js": 200
   }

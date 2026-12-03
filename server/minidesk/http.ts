@@ -18,7 +18,8 @@ function object(value: unknown): Record<string, unknown> {
 }
 
 export function only(value: Record<string, unknown>, names: string[]): void {
-  for (const name of Object.keys(value)) if (!names.includes(name)) bad(name, "Unknown field");
+  const allowed = new Set(names);
+  for (const name of Object.keys(value)) if (!allowed.has(name)) bad(name, "Unknown field");
 }
 
 export function text(value: unknown, field: string, max: number, nullable = false): string | null {
@@ -70,8 +71,9 @@ export function time(value: unknown, field: string): string | null {
 }
 
 export function query(url: URL, allowed: string[]): URLSearchParams {
+  const names = new Set(allowed);
   for (const key of url.searchParams.keys())
-    if (!allowed.includes(key)) bad(key, "Unknown query parameter");
+    if (!names.has(key)) bad(key, "Unknown query parameter");
   return url.searchParams;
 }
 
@@ -79,12 +81,6 @@ export function requiredQuery(params: URLSearchParams, name: string): string {
   const value = params.get(name);
   if (value === null) bad(name, "Required");
   return value;
-}
-
-export function requireDataset(request: Request, context: Context): void {
-  const id = request.headers.get("x-minidesk-dataset-id");
-  if (!id || id !== context.datasetId)
-    conflict("DATASET_RESET", "MiniDesk reset; refresh and try again");
 }
 
 export function requireVersion(request: Request, current: number): void {

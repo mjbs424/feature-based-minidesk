@@ -17,5 +17,5 @@ const require = createRequire(import.meta.url);
 const handler = require("../.local-tools/minidesk-handler.cjs").default;
 const server = createServer(handler);
 server.listen(3100, "127.0.0.1", () => {
-  console.log("MiniDesk API ready at http://127.0.0.1:3100/api/minidesk/v1/demo");
+  console.log("MiniDesk API ready at http://127.0.0.1:3100/api/minidesk/v1/task-categories");
 });

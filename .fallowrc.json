@@ -2,6 +2,7 @@
   "entry": ["api/minidesk/v1.ts"],
   "ignorePatterns": ["src/shared/api/generated/**"],
   "health": {
+    "coverage": "coverage/to-do/coverage-final.json",
     "ignore": ["api/minidesk/**", "server/minidesk/**"]
   },
   "duplicates": {

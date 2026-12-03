@@ -1,6 +1,6 @@
 # MiniDesk agent guide
 
-MiniDesk is a feature-based React and TypeScript frontend for To-do, Expenses, Focus, and Real-user monitoring. The four routes currently show coming-soon pages; the design images are references, not implemented features.
+MiniDesk is a feature-based React and TypeScript frontend for To-do, Expenses, Focus, and Real-user monitoring. To-do is implemented at `/`; the other three pages remain coming-soon. The design images are visual references; feature specs and verification records describe implemented behavior and remaining acceptance work.
 
 ## Start with the relevant context
 

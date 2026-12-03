@@ -43,16 +43,22 @@ const byId = <T>(items: T[], key: (item: T) => string): Map<string, T> =>
 
 async function seedCategories(tx: Tx): Promise<void> {
   const defaults = newState();
-  for (const item of defaults.taskCategories)
-    await tx`
+  await Promise.all(
+    defaults.taskCategories.map(
+      (item) => tx`
       INSERT INTO minidesk_task_categories (id, label, is_default)
       VALUES (${item.id}, ${item.label}, true) ON CONFLICT (id) DO NOTHING
-    `;
-  for (const item of defaults.expenseCategories)
-    await tx`
+    `,
+    ),
+  );
+  await Promise.all(
+    defaults.expenseCategories.map(
+      (item) => tx`
       INSERT INTO minidesk_expense_categories (id, label, is_default)
       VALUES (${item.id}, ${item.label}, true) ON CONFLICT (id) DO NOTHING
-    `;
+    `,
+    ),
+  );
 }
 
 async function resetIfNeeded(start: Date): Promise<void> {
@@ -63,9 +69,11 @@ async function resetIfNeeded(start: Date): Promise<void> {
     const inserted = await tx`
       INSERT INTO minidesk_generation (id, window_start, dataset_id, write_count)
       VALUES (1, ${start.toISOString()}, ${randomUUID()}, 0)
-      ON CONFLICT (id) DO NOTHING RETURNING id
+      ON CONFLICT (id) DO NOTHING RETURNING window_start
     `;
-    const rows = await tx`SELECT window_start FROM minidesk_generation WHERE id = 1 FOR UPDATE`;
+    const rows = inserted.length
+      ? inserted
+      : await tx`SELECT window_start FROM minidesk_generation WHERE id = 1 FOR UPDATE`;
     if (new Date(iso(rows[0].window_start)) < start) {
       // The migration ledger and unrelated projects are outside this reset.
       await tx.unsafe(`TRUNCATE TABLE
@@ -219,23 +227,33 @@ async function loadState(tx: Tx, writeCount: number, path: string, method: strin
 }
 
 async function persistState(tx: Tx, before: State, after: State): Promise<void> {
-  for (const item of after.taskCategories)
-    if (!before.taskCategories.some((old) => old.id === item.id))
-      await tx`
+  await Promise.all(
+    after.taskCategories
+      .filter((item) => !before.taskCategories.some((old) => old.id === item.id))
+      .map(
+        (item) => tx`
         INSERT INTO minidesk_task_categories (id, label, is_default)
         VALUES (${item.id}, ${item.label}, ${item.isDefault})
-      `;
-  for (const item of after.expenseCategories)
-    if (!before.expenseCategories.some((old) => old.id === item.id))
-      await tx`
+      `,
+      ),
+  );
+  await Promise.all(
+    after.expenseCategories
+      .filter((item) => !before.expenseCategories.some((old) => old.id === item.id))
+      .map(
+        (item) => tx`
         INSERT INTO minidesk_expense_categories (id, label, is_default)
         VALUES (${item.id}, ${item.label}, ${item.isDefault})
-      `;
+      `,
+      ),
+  );
 
   const oldTasks = byId(before.tasks, (item) => item.id);
-  for (const item of after.tasks) {
-    if (!changed(oldTasks.get(item.id), item)) continue;
-    await tx`
+  await Promise.all(
+    after.tasks
+      .filter((item) => changed(oldTasks.get(item.id), item))
+      .map(
+        (item) => tx`
       INSERT INTO minidesk_tasks (
         id, title, notes, category_id, due_date, start_time, end_time,
         is_completed, completed_at, is_focus_priority, priority_selected_at,
@@ -252,12 +270,15 @@ async function persistState(tx: Tx, before: State, after: State): Promise<void> 
         completed_at = EXCLUDED.completed_at, is_focus_priority = EXCLUDED.is_focus_priority,
         priority_selected_at = EXCLUDED.priority_selected_at,
         updated_at = EXCLUDED.updated_at, version = EXCLUDED.version
-    `;
-  }
+    `,
+      ),
+  );
   const oldExpenses = byId(before.expenses, (item) => item.id);
-  for (const item of after.expenses) {
-    if (!changed(oldExpenses.get(item.id), item)) continue;
-    await tx`
+  await Promise.all(
+    after.expenses
+      .filter((item) => changed(oldExpenses.get(item.id), item))
+      .map(
+        (item) => tx`
       INSERT INTO minidesk_expenses (
         id, description, notes, amount_minor, currency, category_id, occurred_on,
         created_at, updated_at, version
@@ -270,24 +291,30 @@ async function persistState(tx: Tx, before: State, after: State): Promise<void> 
         amount_minor = EXCLUDED.amount_minor, category_id = EXCLUDED.category_id,
         occurred_on = EXCLUDED.occurred_on, updated_at = EXCLUDED.updated_at,
         version = EXCLUDED.version
-    `;
-  }
+    `,
+      ),
+  );
   const oldBudgets = byId(before.budgets, (item) => item.month);
-  for (const item of after.budgets) {
-    if (!changed(oldBudgets.get(item.month), item)) continue;
-    await tx`
+  await Promise.all(
+    after.budgets
+      .filter((item) => changed(oldBudgets.get(item.month), item))
+      .map(
+        (item) => tx`
       INSERT INTO minidesk_budgets (month, amount_minor, currency, updated_at, version)
       VALUES (${item.month + "-01"}, ${item.amountMinor}, ${item.currency},
         ${item.updatedAt}, ${item.version})
       ON CONFLICT (month) DO UPDATE SET
         amount_minor = EXCLUDED.amount_minor, updated_at = EXCLUDED.updated_at,
         version = EXCLUDED.version
-    `;
-  }
+    `,
+      ),
+  );
   const oldSessions = byId(before.focusSessions, (item) => item.id);
-  for (const item of after.focusSessions) {
-    if (!changed(oldSessions.get(item.id), item)) continue;
-    await tx`
+  await Promise.all(
+    after.focusSessions
+      .filter((item) => changed(oldSessions.get(item.id), item))
+      .map(async (item) => {
+        await tx`
       INSERT INTO minidesk_focus_sessions (
         id, status, task_id, task_title, complete_task_on_target,
         task_completion_applied, started_at, ended_at, created_at, updated_at, version
@@ -304,47 +331,68 @@ async function persistState(tx: Tx, before: State, after: State): Promise<void> 
         ended_at = EXCLUDED.ended_at, updated_at = EXCLUDED.updated_at,
         version = EXCLUDED.version
     `;
-    await tx`DELETE FROM minidesk_focus_segments WHERE session_id = ${item.id}`;
-    for (const [position, segment] of item.segments.entries())
-      await tx`
+        await tx`DELETE FROM minidesk_focus_segments WHERE session_id = ${item.id}`;
+        await Promise.all(
+          item.segments.map(
+            (segment, position) => tx`
         INSERT INTO minidesk_focus_segments (session_id, position, started_at, ended_at)
         VALUES (${item.id}, ${position}, ${segment.start}, ${segment.end})
-      `;
-  }
+      `,
+          ),
+        );
+      }),
+  );
   const oldEvents = new Set(before.rumEvents.map((item) => item.eventId));
-  for (const item of after.rumEvents) {
-    if (oldEvents.has(item.eventId)) continue;
-    await tx`
+  await Promise.all(
+    after.rumEvents
+      .filter((item) => !oldEvents.has(item.eventId))
+      .map(
+        (item) => tx`
       INSERT INTO minidesk_rum_events (event_id, kind, route, occurred_at, metric, value)
       VALUES (${item.eventId}, ${item.kind}, ${item.route}, ${item.occurredAt},
         ${item.metric ?? null}, ${item.value ?? null})
-    `;
-  }
-  for (const [key, item] of Object.entries(after.idempotency)) {
-    if (!changed(before.idempotency[key], item)) continue;
-    await tx`
+    `,
+      ),
+  );
+  await Promise.all(
+    Object.entries(after.idempotency)
+      .filter(([key, item]) => changed(before.idempotency[key], item))
+      .map(
+        ([key, item]) => tx`
       INSERT INTO minidesk_idempotency (scoped_key, signature, status, body, location)
       VALUES (${key}, ${item.signature}, ${item.status},
         ${item.body === undefined ? null : tx.json(item.body)}, ${item.location ?? null})
       ON CONFLICT (scoped_key) DO UPDATE SET
         signature = EXCLUDED.signature, status = EXCLUDED.status,
         body = EXCLUDED.body, location = EXCLUDED.location
-    `;
-  }
+    `,
+      ),
+  );
   const afterSessions = new Set(after.focusSessions.map((item) => item.id));
-  for (const item of before.focusSessions)
-    if (!afterSessions.has(item.id))
-      await tx`DELETE FROM minidesk_focus_sessions WHERE id = ${item.id}`;
+  await Promise.all(
+    before.focusSessions
+      .filter((item) => !afterSessions.has(item.id))
+      .map((item) => tx`DELETE FROM minidesk_focus_sessions WHERE id = ${item.id}`),
+  );
   const afterTasks = new Set(after.tasks.map((item) => item.id));
-  for (const item of before.tasks)
-    if (!afterTasks.has(item.id)) await tx`DELETE FROM minidesk_tasks WHERE id = ${item.id}`;
+  await Promise.all(
+    before.tasks
+      .filter((item) => !afterTasks.has(item.id))
+      .map((item) => tx`DELETE FROM minidesk_tasks WHERE id = ${item.id}`),
+  );
   const afterExpenses = new Set(after.expenses.map((item) => item.id));
-  for (const item of before.expenses)
-    if (!afterExpenses.has(item.id)) await tx`DELETE FROM minidesk_expenses WHERE id = ${item.id}`;
+  await Promise.all(
+    before.expenses
+      .filter((item) => !afterExpenses.has(item.id))
+      .map((item) => tx`DELETE FROM minidesk_expenses WHERE id = ${item.id}`),
+  );
   if (changed(before.writeTicks, after.writeTicks)) {
     await tx`DELETE FROM minidesk_write_ticks`;
-    for (const tick of after.writeTicks)
-      await tx`INSERT INTO minidesk_write_ticks (occurred_at_ms) VALUES (${tick})`;
+    await Promise.all(
+      after.writeTicks.map(
+        (tick) => tx`INSERT INTO minidesk_write_ticks (occurred_at_ms) VALUES (${tick})`,
+      ),
+    );
   }
   if (before.writeCount !== after.writeCount)
     await tx`UPDATE minidesk_generation SET write_count = ${after.writeCount} WHERE id = 1`;
@@ -358,7 +406,7 @@ export async function withState<T>(
   if (!sql) throw new ApiError(503, "DATABASE_UNAVAILABLE", "Database is not configured");
   const now = new Date();
   const start = windowStart(now);
-  // Commit the reset before rejecting a stale write, so DATASET_RESET cannot roll it back.
+  // Commit the reset before serving the first request in the new generation.
   await resetIfNeeded(start);
   return sql.begin(async (tx) => {
     const canChangeState =

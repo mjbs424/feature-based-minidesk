@@ -1,4 +1,6 @@
-name: Check and package
+name: MiniDesk CI
+
+# A separate file gives this pipeline its own workflow identity on GitHub.
 
 on:
   pull_request:
@@ -44,11 +46,18 @@ jobs:
         timeout-minutes: 5
       - run: pnpm exec vp check
       - run: pnpm test
+      - name: Test To-do in installed Chrome
+        run: pnpm run test:to-do
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
       - run: pnpm run audit
         timeout-minutes: 5
       - run: pnpm run doctor
         timeout-minutes: 5
       - run: pnpm run build
+        env:
+          VITE_API_BASE_URL: /api/minidesk/v1
       - name: Package frontend and MiniDesk Function for Vercel
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -60,8 +69,6 @@ jobs:
           cp .github/bundle-size.json bundle/bundle-size.json
           cp .github/lighthouse-thresholds.json bundle/lighthouse-thresholds.json
           node -e 'require("fs").writeFileSync("bundle/manifest.json", JSON.stringify({event:process.env.EVENT_NAME,pr:Number(process.env.PR_NUMBER)||null,sha:process.env.HEAD_SHA,runSha:process.env.RUN_SHA}))'
-      - name: Check trusted main deploy compatibility
-        run: node scripts/check-main-deploy-compatibility.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: vercel-static-build
@@ -69,3 +76,34 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 3
+
+  preview:
+    needs: checks
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PREVIEW_PROJECT_ID }}
+      VERCEL_PREVIEW_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_PREVIEW_AUTOMATION_BYPASS_SECRET }}
+
+  production:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

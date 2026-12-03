@@ -27,7 +27,7 @@ const context = () => ({
   windowStart: "2026-11-26T00:00:00.000Z",
 });
 
-test("RUM rejects malformed routes and deduplicates differently cased UUIDs", async () => {
+void test("RUM rejects malformed routes and deduplicates differently cased UUIDs", async () => {
   const { ingest } = await loadServerModule("server/minidesk/rum.ts");
   const ctx = context();
   const event = {
@@ -48,7 +48,7 @@ test("RUM rejects malformed routes and deduplicates differently cased UUIDs", as
   assert.equal(ctx.state.rumEvents[0].eventId, event.eventId.toLowerCase());
 });
 
-test("Focus rejects an empty task ID as a validation error", async () => {
+void test("Focus rejects an empty task ID as a validation error", async () => {
   const { start } = await loadServerModule("server/minidesk/focus.ts");
   await assert.rejects(
     start(context(), new Request("https://example.test/focus/sessions", { method: "POST" }), {
@@ -58,7 +58,7 @@ test("Focus rejects an empty task ID as a validation error", async () => {
   );
 });
 
-test("category creation returns the item without an unusable member Location", async () => {
+void test("category creation returns the item without an unusable member Location", async () => {
   const { categories } = await loadServerModule("server/minidesk/tasks.ts");
   const ctx = context();
   ctx.state.taskCategories = [];
@@ -68,7 +68,7 @@ test("category creation returns the item without an unusable member Location", a
   assert.equal(result.body.label, "Personal");
 });
 
-test("a list cursor expires when a shared list changes between pages", async () => {
+void test("a list cursor expires when a shared list changes between pages", async () => {
   const { parsePage } = await loadServerModule("server/minidesk/http.ts");
   const initial = [{ id: "a" }, { id: "b" }, { id: "c" }];
   const first = parsePage(initial, new URLSearchParams("limit=1"), "all", "generation-1");
@@ -81,7 +81,7 @@ test("a list cursor expires when a shared list changes between pages", async () 
   );
 });
 
-test("reconciling an elapsed focus session completes its linked task", async () => {
+void test("reconciling an elapsed focus session completes its linked task", async () => {
   const { reconcile } = await loadServerModule("server/minidesk/focus.ts");
   const ctx = context();
   ctx.now = new Date("2026-11-26T10:30:00.000Z");
@@ -111,7 +111,7 @@ test("reconciling an elapsed focus session completes its linked task", async () 
   assert.equal(ctx.state.tasks[0].completedAt, "2026-11-26T10:25:00.000Z");
 });
 
-test("an idempotent focus retry does not consume another write", async () => {
+void test("an idempotent focus retry does not consume another write", async () => {
   const { start } = await loadServerModule("server/minidesk/focus.ts");
   const ctx = context();
   const request = new Request("https://example.test/focus/sessions", {

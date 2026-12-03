@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "MiniDesk public demo API",
+    "title": "MiniDesk public API",
     "version": "1.0.0",
-    "description": "Frontend-facing HTTP contract for the shared 12-hour UTC demo. All responses use Cache-Control: no-store. No authentication. Money is integer USD cents. State-changing requests require X-Minidesk-Dataset-Id. Error responses use {error:{code,message,fields?}}. This document describes observable behavior, not database internals."
+    "description": "Frontend-facing HTTP contract for MiniDesk's public shared data. All responses use Cache-Control: no-store. No authentication. Money is integer USD cents. The server selects the active data generation for each request. Error responses use {error:{code,message,fields?}}. This document describes observable behavior, not database internals."
   },
   "servers": [
     {
@@ -12,49 +12,7 @@
     }
   ],
   "paths": {
-    "/api/minidesk/v1/demo": {
-      "get": {
-        "operationId": "getDemo",
-        "summary": "Get dataset generation and server clock",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Demo"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "413": {
-            "$ref": "#/components/responses/BodyTooLarge"
-          },
-          "415": {
-            "$ref": "#/components/responses/UnsupportedMediaType"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          },
-          "503": {
-            "$ref": "#/components/responses/DatabaseUnavailable"
-          }
-        }
-      }
-    },
-    "/api/minidesk/v1/task-categories": {
+    "/task-categories": {
       "get": {
         "operationId": "listTaskCategories",
         "summary": "List task categories",
@@ -100,22 +58,13 @@
         "summary": "Create task category",
         "parameters": [
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -166,7 +115,7 @@
         }
       }
     },
-    "/api/minidesk/v1/expense-categories": {
+    "/expense-categories": {
       "get": {
         "operationId": "listExpenseCategories",
         "summary": "List expense categories",
@@ -212,22 +161,13 @@
         "summary": "Create expense category",
         "parameters": [
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -278,7 +218,7 @@
         }
       }
     },
-    "/api/minidesk/v1/tasks": {
+    "/tasks": {
       "get": {
         "operationId": "listTasks",
         "summary": "List tasks",
@@ -374,22 +314,13 @@
         "summary": "Create task",
         "parameters": [
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -448,7 +379,7 @@
         }
       }
     },
-    "/api/minidesk/v1/tasks/summary": {
+    "/tasks/summary": {
       "get": {
         "operationId": "getTaskSummary",
         "summary": "Get task counts",
@@ -490,7 +421,7 @@
         }
       }
     },
-    "/api/minidesk/v1/tasks/{taskId}": {
+    "/tasks/{taskId}": {
       "get": {
         "operationId": "getTask",
         "summary": "Get task",
@@ -552,15 +483,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
           },
           {
             "name": "If-Match",
@@ -632,15 +554,6 @@
             }
           },
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "If-Match",
             "in": "header",
             "required": true,
@@ -681,7 +594,7 @@
         }
       }
     },
-    "/api/minidesk/v1/expenses": {
+    "/expenses": {
       "get": {
         "operationId": "listExpenses",
         "summary": "List expenses",
@@ -775,22 +688,13 @@
         "summary": "Create expense",
         "parameters": [
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -849,7 +753,7 @@
         }
       }
     },
-    "/api/minidesk/v1/expenses/summary": {
+    "/expenses/summary": {
       "get": {
         "operationId": "getExpenseSummary",
         "summary": "Get monthly expense summary",
@@ -901,7 +805,7 @@
         }
       }
     },
-    "/api/minidesk/v1/expenses/categories": {
+    "/expenses/categories": {
       "get": {
         "operationId": "getExpenseCategoriesSummary",
         "summary": "Get monthly expense category totals",
@@ -953,7 +857,7 @@
         }
       }
     },
-    "/api/minidesk/v1/expenses/{expenseId}": {
+    "/expenses/{expenseId}": {
       "get": {
         "operationId": "getExpense",
         "summary": "Get expense",
@@ -1015,15 +919,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
           },
           {
             "name": "If-Match",
@@ -1095,15 +990,6 @@
             }
           },
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "If-Match",
             "in": "header",
             "required": true,
@@ -1144,7 +1030,7 @@
         }
       }
     },
-    "/api/minidesk/v1/budgets/{month}": {
+    "/budgets/{month}": {
       "get": {
         "operationId": "getBudget",
         "summary": "Get monthly budget",
@@ -1206,15 +1092,6 @@
             "schema": {
               "$ref": "#/components/schemas/Month"
             }
-          },
-          {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
           },
           {
             "name": "If-Match",
@@ -1291,7 +1168,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/active": {
+    "/focus/active": {
       "get": {
         "operationId": "getActiveFocus",
         "summary": "Get active focus session",
@@ -1333,7 +1210,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/priority-tasks": {
+    "/focus/priority-tasks": {
       "get": {
         "operationId": "getPriorityTasks",
         "summary": "Get focus priority tasks",
@@ -1375,7 +1252,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/sessions": {
+    "/focus/sessions": {
       "get": {
         "operationId": "listFocusSessions",
         "summary": "List completed focus sessions",
@@ -1461,22 +1338,13 @@
         "summary": "Start focus session",
         "parameters": [
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -1535,7 +1403,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/sessions/{id}/pause": {
+    "/focus/sessions/{id}/pause": {
       "post": {
         "operationId": "pauseFocus",
         "summary": "pause focus session",
@@ -1550,15 +1418,6 @@
             }
           },
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "If-Match",
             "in": "header",
             "required": true,
@@ -1574,7 +1433,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -1628,7 +1487,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/sessions/{id}/resume": {
+    "/focus/sessions/{id}/resume": {
       "post": {
         "operationId": "resumeFocus",
         "summary": "resume focus session",
@@ -1643,15 +1502,6 @@
             }
           },
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "If-Match",
             "in": "header",
             "required": true,
@@ -1667,7 +1517,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -1721,7 +1571,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/sessions/{id}/finish": {
+    "/focus/sessions/{id}/finish": {
       "post": {
         "operationId": "finishFocus",
         "summary": "finish focus session",
@@ -1736,15 +1586,6 @@
             }
           },
           {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          },
-          {
             "name": "If-Match",
             "in": "header",
             "required": true,
@@ -1760,7 +1601,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Optional retry key, scoped to this route and dataset."
+            "description": "Optional retry key, scoped to this route and current generation."
           }
         ],
         "requestBody": {
@@ -1814,7 +1655,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/sessions/{id}": {
+    "/focus/sessions/{id}": {
       "delete": {
         "operationId": "discardFocus",
         "summary": "Discard active focus session",
@@ -1826,15 +1667,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
           },
           {
             "name": "If-Match",
@@ -1877,7 +1709,7 @@
         }
       }
     },
-    "/api/minidesk/v1/focus/summary": {
+    "/focus/summary": {
       "get": {
         "operationId": "getFocusSummary",
         "summary": "Get focus summary for UTC date",
@@ -1930,22 +1762,12 @@
         }
       }
     },
-    "/api/minidesk/v1/rum/events": {
+    "/rum/events": {
       "post": {
         "operationId": "ingestRumEvents",
         "summary": "Submit anonymous telemetry batch",
         "description": "The batch envelope must contain 1–20 events. Invalid individual events are counted as rejected in a 202 response; malformed batch shape returns 400. Valid events must occur within the current dataset window or at most five minutes in the future.",
-        "parameters": [
-          {
-            "name": "X-Minidesk-Dataset-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Current datasetId from GET /api/minidesk/v1/demo."
-          }
-        ],
+        "parameters": null,
         "requestBody": {
           "required": true,
           "content": {
@@ -1994,7 +1816,7 @@
         }
       }
     },
-    "/api/minidesk/v1/rum/overview": {
+    "/rum/overview": {
       "get": {
         "operationId": "getRumOverview",
         "summary": "Get current demo telemetry",
@@ -2060,7 +1882,7 @@
         }
       },
       "Conflict": {
-        "description": "Conflict or dataset reset",
+        "description": "Resource or state conflict",
         "content": {
           "application/json": {
             "schema": {
@@ -2146,32 +1968,6 @@
           }
         },
         "required": ["error"]
-      },
-      "Demo": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "datasetId": {
-            "type": "string"
-          },
-          "timeZone": {
-            "type": "string",
-            "const": "UTC"
-          },
-          "currency": {
-            "type": "string",
-            "const": "USD"
-          },
-          "serverNow": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "resetAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["datasetId", "timeZone", "currency", "serverNow", "resetAt"]
       },
       "Category": {
         "type": "object",

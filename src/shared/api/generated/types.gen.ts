@@ -14,14 +14,6 @@ export type ErrorResponse = {
   };
 };
 
-export type Demo = {
-  datasetId: string;
-  timeZone: 'UTC';
-  currency: 'USD';
-  serverNow: string;
-  resetAt: string;
-};
-
 export type Category = {
   id: string;
   label: string;
@@ -279,64 +271,11 @@ export type RumOverview = {
   }>;
 };
 
-export type GetDemoData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/api/minidesk/v1/demo';
-};
-
-export type GetDemoErrors = {
-  /**
-   * Invalid request
-   */
-  400: ErrorResponse;
-  /**
-   * Not found
-   */
-  404: ErrorResponse;
-  /**
-   * Conflict or dataset reset
-   */
-  409: ErrorResponse;
-  /**
-   * Body too large
-   */
-  413: ErrorResponse;
-  /**
-   * Unsupported media type
-   */
-  415: ErrorResponse;
-  /**
-   * Rate limited
-   */
-  429: ErrorResponse;
-  /**
-   * Server error
-   */
-  500: ErrorResponse;
-  /**
-   * Database unavailable
-   */
-  503: ErrorResponse;
-};
-
-export type GetDemoError = GetDemoErrors[keyof GetDemoErrors];
-
-export type GetDemoResponses = {
-  /**
-   * Success
-   */
-  200: Demo;
-};
-
-export type GetDemoResponse = GetDemoResponses[keyof GetDemoResponses];
-
 export type ListTaskCategoriesData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/task-categories';
+  url: '/task-categories';
 };
 
 export type ListTaskCategoriesErrors = {
@@ -349,7 +288,7 @@ export type ListTaskCategoriesErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -387,19 +326,15 @@ export type ListTaskCategoriesResponse = ListTaskCategoriesResponses[keyof ListT
 
 export type CreateTaskCategoryData = {
   body: CategoryInput;
-  headers: {
+  headers?: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/task-categories';
+  url: '/task-categories';
 };
 
 export type CreateTaskCategoryErrors = {
@@ -412,7 +347,7 @@ export type CreateTaskCategoryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -452,7 +387,7 @@ export type ListExpenseCategoriesData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/expense-categories';
+  url: '/expense-categories';
 };
 
 export type ListExpenseCategoriesErrors = {
@@ -465,7 +400,7 @@ export type ListExpenseCategoriesErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -503,19 +438,15 @@ export type ListExpenseCategoriesResponse = ListExpenseCategoriesResponses[keyof
 
 export type CreateExpenseCategoryData = {
   body: CategoryInput;
-  headers: {
+  headers?: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/expense-categories';
+  url: '/expense-categories';
 };
 
 export type CreateExpenseCategoryErrors = {
@@ -528,7 +459,7 @@ export type CreateExpenseCategoryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -577,7 +508,7 @@ export type ListTasksData = {
      */
     cursor?: string;
   };
-  url: '/api/minidesk/v1/tasks';
+  url: '/tasks';
 };
 
 export type ListTasksErrors = {
@@ -590,7 +521,7 @@ export type ListTasksErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -628,19 +559,15 @@ export type ListTasksResponse = ListTasksResponses[keyof ListTasksResponses];
 
 export type CreateTaskData = {
   body: TaskInput;
-  headers: {
+  headers?: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/tasks';
+  url: '/tasks';
 };
 
 export type CreateTaskErrors = {
@@ -653,7 +580,7 @@ export type CreateTaskErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -693,7 +620,7 @@ export type GetTaskSummaryData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/tasks/summary';
+  url: '/tasks/summary';
 };
 
 export type GetTaskSummaryErrors = {
@@ -706,7 +633,7 @@ export type GetTaskSummaryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -746,10 +673,6 @@ export type DeleteTaskData = {
   body?: never;
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
@@ -758,7 +681,7 @@ export type DeleteTaskData = {
     taskId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/tasks/{taskId}';
+  url: '/tasks/{taskId}';
 };
 
 export type DeleteTaskErrors = {
@@ -771,7 +694,7 @@ export type DeleteTaskErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -813,7 +736,7 @@ export type GetTaskData = {
     taskId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/tasks/{taskId}';
+  url: '/tasks/{taskId}';
 };
 
 export type GetTaskErrors = {
@@ -826,7 +749,7 @@ export type GetTaskErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -866,10 +789,6 @@ export type UpdateTaskData = {
   body: TaskPatch;
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
@@ -878,7 +797,7 @@ export type UpdateTaskData = {
     taskId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/tasks/{taskId}';
+  url: '/tasks/{taskId}';
 };
 
 export type UpdateTaskErrors = {
@@ -891,7 +810,7 @@ export type UpdateTaskErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -940,7 +859,7 @@ export type ListExpensesData = {
      */
     cursor?: string;
   };
-  url: '/api/minidesk/v1/expenses';
+  url: '/expenses';
 };
 
 export type ListExpensesErrors = {
@@ -953,7 +872,7 @@ export type ListExpensesErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -991,19 +910,15 @@ export type ListExpensesResponse = ListExpensesResponses[keyof ListExpensesRespo
 
 export type CreateExpenseData = {
   body: ExpenseInput;
-  headers: {
+  headers?: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/expenses';
+  url: '/expenses';
 };
 
 export type CreateExpenseErrors = {
@@ -1016,7 +931,7 @@ export type CreateExpenseErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1058,7 +973,7 @@ export type GetExpenseSummaryData = {
   query: {
     month: Month;
   };
-  url: '/api/minidesk/v1/expenses/summary';
+  url: '/expenses/summary';
 };
 
 export type GetExpenseSummaryErrors = {
@@ -1071,7 +986,7 @@ export type GetExpenseSummaryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1113,7 +1028,7 @@ export type GetExpenseCategoriesSummaryData = {
   query: {
     month: Month;
   };
-  url: '/api/minidesk/v1/expenses/categories';
+  url: '/expenses/categories';
 };
 
 export type GetExpenseCategoriesSummaryErrors = {
@@ -1126,7 +1041,7 @@ export type GetExpenseCategoriesSummaryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1166,10 +1081,6 @@ export type DeleteExpenseData = {
   body?: never;
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
@@ -1178,7 +1089,7 @@ export type DeleteExpenseData = {
     expenseId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/expenses/{expenseId}';
+  url: '/expenses/{expenseId}';
 };
 
 export type DeleteExpenseErrors = {
@@ -1191,7 +1102,7 @@ export type DeleteExpenseErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1233,7 +1144,7 @@ export type GetExpenseData = {
     expenseId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/expenses/{expenseId}';
+  url: '/expenses/{expenseId}';
 };
 
 export type GetExpenseErrors = {
@@ -1246,7 +1157,7 @@ export type GetExpenseErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1286,10 +1197,6 @@ export type UpdateExpenseData = {
   body: ExpensePatch;
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
@@ -1298,7 +1205,7 @@ export type UpdateExpenseData = {
     expenseId: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/expenses/{expenseId}';
+  url: '/expenses/{expenseId}';
 };
 
 export type UpdateExpenseErrors = {
@@ -1311,7 +1218,7 @@ export type UpdateExpenseErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1353,7 +1260,7 @@ export type GetBudgetData = {
     month: Month;
   };
   query?: never;
-  url: '/api/minidesk/v1/budgets/{month}';
+  url: '/budgets/{month}';
 };
 
 export type GetBudgetErrors = {
@@ -1366,7 +1273,7 @@ export type GetBudgetErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1404,11 +1311,7 @@ export type GetBudgetResponse = GetBudgetResponses[keyof GetBudgetResponses];
 
 export type PutBudgetData = {
   body: BudgetInput;
-  headers: {
-    /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
+  headers?: {
     /**
      * Required only when replacing an existing budget.
      */
@@ -1418,7 +1321,7 @@ export type PutBudgetData = {
     month: Month;
   };
   query?: never;
-  url: '/api/minidesk/v1/budgets/{month}';
+  url: '/budgets/{month}';
 };
 
 export type PutBudgetErrors = {
@@ -1431,7 +1334,7 @@ export type PutBudgetErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1475,7 +1378,7 @@ export type GetActiveFocusData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/focus/active';
+  url: '/focus/active';
 };
 
 export type GetActiveFocusErrors = {
@@ -1488,7 +1391,7 @@ export type GetActiveFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1528,7 +1431,7 @@ export type GetPriorityTasksData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/focus/priority-tasks';
+  url: '/focus/priority-tasks';
 };
 
 export type GetPriorityTasksErrors = {
@@ -1541,7 +1444,7 @@ export type GetPriorityTasksErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1589,7 +1492,7 @@ export type ListFocusSessionsData = {
      */
     cursor?: string;
   };
-  url: '/api/minidesk/v1/focus/sessions';
+  url: '/focus/sessions';
 };
 
 export type ListFocusSessionsErrors = {
@@ -1602,7 +1505,7 @@ export type ListFocusSessionsErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1640,19 +1543,15 @@ export type ListFocusSessionsResponse = ListFocusSessionsResponses[keyof ListFoc
 
 export type StartFocusData = {
   body: FocusInput;
-  headers: {
+  headers?: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/focus/sessions';
+  url: '/focus/sessions';
 };
 
 export type StartFocusErrors = {
@@ -1665,7 +1564,7 @@ export type StartFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1707,15 +1606,11 @@ export type PauseFocusData = {
   };
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
     /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
@@ -1723,7 +1618,7 @@ export type PauseFocusData = {
     id: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/focus/sessions/{id}/pause';
+  url: '/focus/sessions/{id}/pause';
 };
 
 export type PauseFocusErrors = {
@@ -1736,7 +1631,7 @@ export type PauseFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1778,15 +1673,11 @@ export type ResumeFocusData = {
   };
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
     /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
@@ -1794,7 +1685,7 @@ export type ResumeFocusData = {
     id: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/focus/sessions/{id}/resume';
+  url: '/focus/sessions/{id}/resume';
 };
 
 export type ResumeFocusErrors = {
@@ -1807,7 +1698,7 @@ export type ResumeFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1849,15 +1740,11 @@ export type FinishFocusData = {
   };
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
     /**
-     * Optional retry key, scoped to this route and dataset.
+     * Optional retry key, scoped to this route and current generation.
      */
     'Idempotency-Key'?: string;
   };
@@ -1865,7 +1752,7 @@ export type FinishFocusData = {
     id: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/focus/sessions/{id}/finish';
+  url: '/focus/sessions/{id}/finish';
 };
 
 export type FinishFocusErrors = {
@@ -1878,7 +1765,7 @@ export type FinishFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1918,10 +1805,6 @@ export type DiscardFocusData = {
   body?: never;
   headers: {
     /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-    /**
      * Quoted version, for example "1".
      */
     'If-Match': string;
@@ -1930,7 +1813,7 @@ export type DiscardFocusData = {
     id: string;
   };
   query?: never;
-  url: '/api/minidesk/v1/focus/sessions/{id}';
+  url: '/focus/sessions/{id}';
 };
 
 export type DiscardFocusErrors = {
@@ -1943,7 +1826,7 @@ export type DiscardFocusErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -1985,7 +1868,7 @@ export type GetFocusSummaryData = {
   query: {
     date: string;
   };
-  url: '/api/minidesk/v1/focus/summary';
+  url: '/focus/summary';
 };
 
 export type GetFocusSummaryErrors = {
@@ -1998,7 +1881,7 @@ export type GetFocusSummaryErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -2036,15 +1919,9 @@ export type GetFocusSummaryResponse = GetFocusSummaryResponses[keyof GetFocusSum
 
 export type IngestRumEventsData = {
   body: RumBatch;
-  headers: {
-    /**
-     * Current datasetId from GET /api/minidesk/v1/demo.
-     */
-    'X-Minidesk-Dataset-Id': string;
-  };
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/rum/events';
+  url: '/rum/events';
 };
 
 export type IngestRumEventsErrors = {
@@ -2057,7 +1934,7 @@ export type IngestRumEventsErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
@@ -2097,7 +1974,7 @@ export type GetRumOverviewData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/api/minidesk/v1/rum/overview';
+  url: '/rum/overview';
 };
 
 export type GetRumOverviewErrors = {
@@ -2110,7 +1987,7 @@ export type GetRumOverviewErrors = {
    */
   404: ErrorResponse;
   /**
-   * Conflict or dataset reset
+   * Resource or state conflict
    */
   409: ErrorResponse;
   /**
