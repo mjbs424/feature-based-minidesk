@@ -133,12 +133,49 @@ export const FieldFailure: Story = {
 export const Delete: Story = {
   play: async ({ canvasElement }) => {
     const { body, confirmation } = await openDeleteConfirmation(canvasElement);
+    const sheet = canvasElement.ownerDocument.querySelector<HTMLElement>(
+      "[data-slot=sheet-content]",
+    );
+    const backdrop = canvasElement.ownerDocument.querySelector<HTMLElement>(
+      "[data-slot=alert-dialog-overlay]",
+    );
+    await expect(backdrop).toBeVisible();
+    await waitFor(() =>
+      expect(sheet!.getBoundingClientRect().right).toBeLessThanOrEqual(
+        canvasElement.ownerDocument.defaultView!.innerWidth + 1,
+      ),
+    );
+    const bounds = sheet!
+      .querySelector<HTMLElement>("[data-slot=sheet-close]")!
+      .getBoundingClientRect();
+    await expect(
+      canvasElement.ownerDocument.elementFromPoint(
+        bounds.left + bounds.width / 2,
+        bounds.top + bounds.height / 2,
+      ),
+    ).toBe(backdrop);
+    await expect(getComputedStyle(backdrop!).backdropFilter).toContain("blur(");
     await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(body.getByText("Task deleted")).toBeVisible());
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
     );
     await expect(api.requests.some((request) => request.method === "DELETE")).toBe(true);
+  },
+};
+
+export const DeleteBackdropDoesNotDismiss: Story = {
+  play: async ({ canvasElement }) => {
+    const { confirmation } = await openDeleteConfirmation(canvasElement);
+    const backdrop = canvasElement.ownerDocument.querySelector<HTMLElement>(
+      "[data-slot=alert-dialog-overlay]",
+    );
+    await userEvent.click(backdrop!);
+    await expect(confirmation).toBeVisible();
+    await expect(
+      canvasElement.ownerDocument.querySelector("[data-slot=sheet-content]"),
+    ).toBeInTheDocument();
+    await expect(api.requests.some((request) => request.method === "DELETE")).toBe(false);
   },
 };
 
@@ -159,6 +196,11 @@ export const PendingDeleteCannotDismiss: Story = {
       expect(within(confirmation).getByRole("button", { name: "Delete" })).toBeDisabled(),
     );
     await userEvent.keyboard("{Escape}");
+    await expect(confirmation).toBeVisible();
+    const backdrop = canvasElement.ownerDocument.querySelector<HTMLElement>(
+      "[data-slot=alert-dialog-overlay]",
+    );
+    await userEvent.click(backdrop!);
     await expect(confirmation).toBeVisible();
     finish(new Response(null, { status: 204 }));
     await waitFor(() => expect(confirmation).not.toBeInTheDocument());
