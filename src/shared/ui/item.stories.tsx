@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { BadgeCheck, Bell, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -75,4 +76,14 @@ export const DesktopLight: Story = {
 
 export const MobileDark: Story = {
   globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
+};
+
+export const VisibleSeparator: Story = {
+  tags: ["to-do-coverage"],
+  play: async ({ canvasElement }) => {
+    const separator = canvasElement.querySelector<HTMLElement>('[data-slot="item-separator"]')!;
+    await expect(separator.getAttribute("data-orientation")).toBe("horizontal");
+    await expect(separator.getBoundingClientRect().height).toBe(1);
+    await expect(separator.getBoundingClientRect().width).toBeGreaterThan(0);
+  },
 };

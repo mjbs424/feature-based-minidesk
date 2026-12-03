@@ -16,7 +16,8 @@ import { AppShellContent } from "./AppShell.tsx";
 import { StoryThemeContext } from "./theme.ts";
 import { client } from "@/shared/api/api-client";
 
-function createStoryQueryClient() {
+function installShellStoryApi() {
+  const previous = client.getConfig();
   client.setConfig({
     fetch: async (input) => {
       const request = new Request(input);
@@ -43,11 +44,7 @@ function createStoryQueryClient() {
       });
     },
   });
-  return new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  });
+  return () => client.setConfig(previous);
 }
 
 function StoryAppShell() {
@@ -72,7 +69,9 @@ function ShellPreview() {
   const [router] = useState(() =>
     createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/"] }) }),
   );
-  const [queryClient] = useState(createStoryQueryClient);
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -84,6 +83,7 @@ const meta = {
   title: "App/Shell",
   component: ShellPreview,
   parameters: { layout: "fullscreen", a11y: { test: "error" } },
+  beforeEach: installShellStoryApi,
 } satisfies Meta;
 
 export default meta;

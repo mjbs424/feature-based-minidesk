@@ -26,6 +26,7 @@ export function ToDoAdd({ trigger }: { trigger: (open: () => void) => ReactNode 
   const [open, setOpen] = useState(false);
 
   function show() {
+    if (isPending) return;
     setError(null);
     setOpen(true);
   }
@@ -45,7 +46,12 @@ export function ToDoAdd({ trigger }: { trigger: (open: () => void) => ReactNode 
   return (
     <>
       {trigger(show)}
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!isPending) setOpen(nextOpen);
+        }}
+      >
         <SheetContent
           side="right"
           className="h-dvh w-full max-w-full gap-0 p-0 sm:w-136 sm:max-w-none max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:!h-mobile-sheet max-sm:!w-full max-sm:rounded-t-sheet max-sm:border-t"

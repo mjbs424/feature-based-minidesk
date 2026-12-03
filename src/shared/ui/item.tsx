@@ -21,13 +21,14 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"ul">) {
 
 function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
   return (
-    <Separator
-      render={<li />}
-      data-slot="item-separator"
-      orientation="horizontal"
-      className={cn("my-2", className)}
-      {...props}
-    />
+    <li aria-hidden="true">
+      <Separator
+        data-slot="item-separator"
+        orientation="horizontal"
+        className={cn("my-2", className)}
+        {...props}
+      />
+    </li>
   );
 }
 

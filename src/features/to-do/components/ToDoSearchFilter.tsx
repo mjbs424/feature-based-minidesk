@@ -10,17 +10,23 @@ export function ToDoSearchFilter() {
   const toggleLabel = open ? "Close search" : "Open search";
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
       <Button
         variant={query ? "secondary" : "outline"}
         size="icon-lg"
-        className="size-11"
-        aria-label={toggleLabel}
+        className="relative size-11"
+        aria-label={query ? `${toggleLabel}; Search active: ${query}` : toggleLabel}
         title={toggleLabel}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Search aria-hidden="true" />
+        {query && (
+          <Check
+            aria-hidden="true"
+            className="absolute top-0 right-0 size-3 rounded-full bg-background"
+          />
+        )}
       </Button>
       {open && <SearchForm key={query} query={query} onApply={setQuery} />}
     </div>

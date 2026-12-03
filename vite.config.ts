@@ -25,6 +25,8 @@ export default defineConfig({
         "src/features/to-do/components/ToDoSection.tsx",
         "src/features/to-do/components/ToDoRow.tsx",
         "src/features/to-do/components/ToDoCategoryField.tsx",
+        "src/features/to-do/components/ToDoCategoryFilter.tsx",
+        "src/features/to-do/components/ToDoSearchFilter.tsx",
       ],
     },
     projects: [

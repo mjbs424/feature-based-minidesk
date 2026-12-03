@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ToDoSearchFilter } from "../components/ToDoSearchFilter";
 import { ToDoStoryRouter } from "./ToDoStoryRouter";
+import { expect, userEvent, within } from "storybook/test";
 
 function ToDoSearchFilterPreview({ initialQuery = "" }: { initialQuery?: string }) {
   const initialSearch = initialQuery ? `q=${encodeURIComponent(initialQuery)}` : undefined;
@@ -26,4 +27,19 @@ export const DesktopLight: Story = {
 export const MobileDarkWithAppliedSearch: Story = {
   args: { initialQuery: "planning" },
   globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
+};
+
+export const ClosedActiveSearch: Story = {
+  tags: ["to-do-coverage"],
+  args: { initialQuery: "planning" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Close search; Search active: planning" }),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Open search; Search active: planning" }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("search")).not.toBeInTheDocument();
+  },
 };

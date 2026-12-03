@@ -14,6 +14,8 @@ const time = z
   .or(z.literal(""));
 
 const taskDraftFieldsSchema = z.object({
+  // Keep the edit revision in the form defaults for optimistic concurrency.
+  version: z.number().int().positive().optional(),
   title: z.string().trim().min(1, "Enter a title.").max(160, "Use 160 characters or fewer."),
   notes: z.string().trim().max(2000, "Use 2,000 characters or fewer."),
   categoryId: z.string().min(1, "Choose a category."),

@@ -131,3 +131,61 @@ export const MobileDark: Story = {
   ...Empty,
   globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
 };
+
+export const RetryNextPageKeepsRows: Story = {
+  args: { state: "loaded" },
+  beforeEach: () => {
+    api.respondInOrder(
+      "GET",
+      "/tasks",
+      () => Response.json({ items: [storyTask], nextCursor: "page-2" }),
+      () => storyApiError(),
+      () =>
+        Response.json({
+          items: [{ ...storyTask, id: "second", title: "Second task" }],
+          nextCursor: null,
+        }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await retryLoadedSection(canvasElement, "Load more");
+    await expect(await canvas.findByText("Second task")).toBeVisible();
+    await expect(canvas.getByText(storyTask.title)).toBeVisible();
+    await expect(lastListCursor()).toBe("page-2");
+  },
+};
+
+export const RetryRefetchKeepsRows: Story = {
+  args: { state: "loaded" },
+  beforeEach: () => {
+    api.respondInOrder(
+      "GET",
+      "/tasks",
+      () => taskListResponse("loaded"),
+      () => storyApiError(),
+      () => taskListResponse("loaded"),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await retryLoadedSection(canvasElement, `Complete ${storyTask.title}`);
+    await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
+    await expect(canvas.getByText(storyTask.title)).toBeVisible();
+    await expect(lastListCursor()).toBe(null);
+  },
+};
+
+async function retryLoadedSection(canvasElement: HTMLElement, action: string) {
+  const canvas = within(canvasElement);
+  await userEvent.click(await canvas.findByRole("button", { name: action }));
+  await expect(await canvas.findByRole("alert")).toBeVisible();
+  await expect(canvas.getByText(storyTask.title)).toBeVisible();
+  await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+  return canvas;
+}
+
+function lastListCursor() {
+  const request = api.requests
+    .filter((item) => new URL(item.url).pathname.endsWith("/tasks"))
+    .at(-1)!;
+  return new URL(request.url).searchParams.get("cursor");
+}

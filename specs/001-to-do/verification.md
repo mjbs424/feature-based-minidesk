@@ -6,27 +6,25 @@ below; complete browser acceptance and remote merge readiness remain pending.
 
 ## Current checks
 
-| Check                                                                                  | Result and limit                                                                                                                                                                                                            |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run api:check`                                                                   | Passed on 2026-12-03. OpenAPI and generated client artifacts match.                                                                                                                                                         |
-| `pnpm exec vp run test`                                                                | 59 Node tests passed. These cover existing server/tooling behavior, not complete To-do browser journeys.                                                                                                                    |
-| `pnpm run test:to-do`                                                                  | 32 Storybook browser interaction/accessibility tests passed across Edit, Section, Row and CategoryField. V8 coverage: 91.08% statements, 85.08% branches, 92.59% functions and 98.19% lines for these four component files. |
-| `pnpm exec vp run build`                                                               | Passed on 2026-12-03, including TypeScript. The shared form is a separate lazy chunk.                                                                                                                                       |
-| `pnpm run package:vercel`                                                              | Passed after that build. Local artifact packaging does not prove deployment.                                                                                                                                                |
-| `pnpm exec vp check <tracked files>`                                                   | Passed for versioned project files. A local root-wide check also scans 13 untracked research documents with formatting differences.                                                                                         |
-| `pnpm exec react-doctor . --scope files --base HEAD --yes --no-score --blocking error` | Passed with zero errors and warnings after the source cleanup.                                                                                                                                                              |
-| `pnpm exec fallow audit --base HEAD --gate all`                                        | Passed: zero dead-code, complexity and duplication findings. Existing chart theme tokens remain advisory unused-CSS candidates; tool-directory and cache diagnostics are informational.                                     |
-| Documentation formatting, relative links and stale-reference checks                    | Passed: targeted formatting, local link targets across 31 Markdown files, stale-reference review and whitespace checks.                                                                                                     |
+| Check                                                                                  | Result and limit                                                                                                                                                                        |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run api:check`                                                                   | Passed on 2026-12-03. OpenAPI and generated client artifacts match.                                                                                                                     |
+| `pnpm exec vp run test`                                                                | 59 Node tests passed. These cover existing server/tooling behavior, not complete To-do browser journeys.                                                                                |
+| `pnpm run test:to-do`                                                                  | 44 Storybook browser interaction/accessibility tests passed across nine story files. V8 coverage measures Edit, Section, Row, CategoryField, CategoryFilter and SearchFilter.           |
+| `pnpm exec vp run build`                                                               | Passed on 2026-12-03, including TypeScript. The shared form is a separate lazy chunk.                                                                                                   |
+| `pnpm run package:vercel`                                                              | Passed after that build. Local artifact packaging does not prove deployment.                                                                                                            |
+| `pnpm exec vp check <tracked files>`                                                   | Passed for versioned project files. A local root-wide check also scans 13 untracked research documents with formatting differences.                                                     |
+| `pnpm exec react-doctor . --scope files --base HEAD --yes --no-score --blocking error` | Passed with zero errors and warnings after the source cleanup.                                                                                                                          |
+| `pnpm exec fallow audit --base HEAD --gate all`                                        | Passed: zero dead-code, complexity and duplication findings. Existing chart theme tokens remain advisory unused-CSS candidates; tool-directory and cache diagnostics are informational. |
+| Documentation formatting, relative links and stale-reference checks                    | Passed: targeted formatting, local link targets across 31 Markdown files, stale-reference review and whitespace checks.                                                                 |
 
 The targeted browser suite uses Storybook's Vitest addon, Playwright and V8
 coverage with the real query/router/form providers and an isolated mock HTTP
 transport. It covers loading, read errors/retry, empty and filtered lists,
 pagination/deduplication, row updates, edit save/delete, mutation failures and
-server field errors. Local execution used installed Chrome through
+server field errors. Review regressions also cover pending sheet dismissal, nested category submits, draft/version preservation through refetch and conflicts, retained rows after failed pagination/refetch, active-filter labels, calendar keyboard focus and the selected month, and visible list separators. Local execution used installed Chrome through
 `.env.test.local`; Playwright's Chromium download timed out. CI is configured to
-use its installed Chrome with a five-minute timeout and run the same suite before Fallow;
-that remote run remains unverified. The remaining stories are outside this
-targeted test selection.
+use its installed Chrome with a five-minute timeout and run the same suite before Fallow. Stories outside the targeted selection are not run.
 
 A temporary local SQL adapter check verified write-stage dependencies, focus
 segment replacement, write ticks and rejected-write rollback. It used mocked SQL
@@ -54,22 +52,16 @@ after updating the transitive `cross-spawn` dependency to 7.1.2.
 Delivery uses a same-run reusable workflow for Preview and production, with smoke
 enabled for both and bundle-size isolated from deployment failures. Local tests
 exercise event gates, separate secret mappings, artifact commit matching and
-both smoke targets. The revised workflows still require a remote run against
-the submitted commit; no live deployment result is claimed.
+both smoke targets.
 
-The current application build passes the unchanged Brotli budgets for all 42
-JavaScript/CSS files. Both smoke paths traversed 41 built assets with a mocked
-category API. A headless Chrome check served the built application locally,
-opened the lazy Add form and category control, then navigated to Expenses without
-runtime errors. It also verified that calendar chunks were not requested before
-opening the form. These checks do not establish deployed API/database health.
+The current application build and Vercel packaging passed, and all 13 JavaScript/CSS assets fit their configured Brotli budgets. A headless Chrome check with a mocked category/list/summary API verified closed and open search layouts without horizontal overflow at 320, 375 and 1440 pixels. These local checks do not establish deployed API/database health.
 
 - Stage and verify the exact intended changes before claiming commit readiness;
   local untracked research documents are outside the submitted file set.
 - Expand the targeted Storybook suite into the full testing ecosystem. Add
   integration/browser journeys for create, cross-field validation, search,
   one-category filters, conflict, reset-to-404 and offline responses; establish
-  coverage beyond the four currently measured component files.
+  coverage beyond the six currently measured component files.
 - Establish selected visual baselines and automated accessibility coverage, plus
   manual keyboard, focus, screen-reader and stacked-modal review.
 - Verify the exact submitted head in CI/Preview, read-only API smoke, route direct

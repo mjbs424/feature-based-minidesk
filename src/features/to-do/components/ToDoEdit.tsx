@@ -1,6 +1,7 @@
-import { lazy, Suspense, useId, useState } from "react";
+import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { hasFieldErrors, type ApiError } from "@/shared/api/api-error";
+import type { Task } from "@/shared/api/generated/types.gen";
 import { ErrorMessage } from "@/shared/components/ErrorMessage";
 import { Button } from "@/shared/ui/button";
 import {
@@ -43,24 +44,33 @@ export function ToDoEdit({ taskId, onBeforeOpen }: { taskId: string; onBeforeOpe
     setFormReady(false);
   }
 
-  async function submit(draft: TaskDraft) {
-    if (!detail.data) return;
+  function changeOpen(nextOpen: boolean) {
+    if (isPending) return;
+    setOpen(nextOpen);
+  }
+
+  async function submit(task: Task, draft: TaskDraft) {
     setActionError(null);
     try {
-      await mutateAsync({ task: detail.data.task, draft });
+      await mutateAsync({ task, draft });
       toast.success("Task updated");
       close();
     } catch (cause) {
-      if (hasFieldErrors(cause)) setActionError(cause);
-      else toast.error(cause);
+      if (hasFieldErrors(cause)) {
+        setActionError(cause);
+        return;
+      }
+      toast.error(cause);
     }
   }
 
-  const settled = !detail.isFetching;
-  const ready = settled && detail.isSuccess;
+  const submitLabel = isPending ? "Saving…" : "Save changes";
   let content = <ToDoUpsertLoading label="Loading task details" />;
+  let submitButton: ReactNode = null;
 
-  if (settled && detail.isError) {
+  if (!formReady && detail.isFetching) {
+    content = <ToDoUpsertLoading label="Loading task details" />;
+  } else if (!formReady && detail.isError) {
     content = (
       <ErrorMessage
         variant="panel"
@@ -68,27 +78,30 @@ export function ToDoEdit({ taskId, onBeforeOpen }: { taskId: string; onBeforeOpe
         onRetry={() => void detail.refetch()}
       />
     );
-  } else if (ready) {
+  } else if (detail.data) {
+    submitButton = (
+      <Button type="submit" form={formId} disabled={isPending || !formReady}>
+        {submitLabel}
+      </Button>
+    );
     content = (
       <Suspense fallback={<ToDoUpsertLoading />}>
         <ToDoUpsert
-          key={`${detail.data.task.id}-${detail.data.task.version}`}
           formId={formId}
           defaultValues={detail.data.defaultValues}
           error={actionError}
           onReady={setFormReady}
-          onSubmit={submit}
+          onSubmit={(draft) => submit(detail.data.task, draft)}
         />
       </Suspense>
     );
   }
-
   return (
     <>
-      <Button variant="ghost" className="w-full justify-start" onClick={show}>
+      <Button variant="ghost" className="w-full justify-start" onClick={show} disabled={isPending}>
         <Pencil aria-hidden="true" /> Edit task
       </Button>
-      <Sheet open={open} onOpenChange={(nextOpen) => (nextOpen ? setOpen(true) : close())}>
+      <Sheet open={open} onOpenChange={changeOpen}>
         <SheetContent
           side="right"
           className="h-dvh w-full max-w-full gap-0 p-0 sm:w-136 sm:max-w-none max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:!h-mobile-sheet max-sm:!w-full max-sm:rounded-t-sheet max-sm:border-t"
@@ -101,15 +114,13 @@ export function ToDoEdit({ taskId, onBeforeOpen }: { taskId: string; onBeforeOpe
           </SheetHeader>
           {content}
           <SheetFooter className="shrink-0 flex-row items-center justify-end gap-2 border-t border-border px-6 py-4 pb-safe-bottom">
-            {settled && detail.data && <ToDoDelete task={detail.data.task} onDeleted={close} />}
+            {formReady && detail.data && !isPending && (
+              <ToDoDelete task={detail.data.task} onDeleted={close} />
+            )}
             <Button type="button" variant="outline" onClick={close} disabled={isPending}>
               Cancel
             </Button>
-            {ready && (
-              <Button type="submit" form={formId} disabled={isPending || !formReady}>
-                {isPending ? "Saving…" : "Save changes"}
-              </Button>
-            )}
+            {submitButton}
           </SheetFooter>
         </SheetContent>
       </Sheet>

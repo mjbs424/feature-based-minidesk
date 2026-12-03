@@ -36,6 +36,7 @@ export function ToDoNewCategory({ disabled = false }: { disabled?: boolean }) {
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    event.stopPropagation();
     const normalizedLabel = label.trim();
 
     if (!normalizedLabel) {
@@ -81,7 +82,6 @@ export function ToDoNewCategory({ disabled = false }: { disabled?: boolean }) {
               onChange={(event) => {
                 setLabel(event.target.value);
                 setFieldError(undefined);
-                createCategory.reset();
               }}
             />
             <DialogFooter>

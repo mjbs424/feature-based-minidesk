@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, Filter, LoaderCircle, RotateCw } from "lucide-react";
+import { AlertCircle, Check, Filter, LoaderCircle, RotateCw } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
@@ -30,28 +30,32 @@ export function ToDoCategoryFilter() {
 
   if (categoriesQuery.isError) {
     return (
-      <div className="group relative">
-        <Button
-          type="button"
-          variant="destructive"
-          size="icon-lg"
-          className="size-11"
-          aria-label="Categories could not load"
-          aria-describedby="category-filter-error"
+      <Popover>
+        <PopoverTrigger
+          openOnHover
+          render={
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon-lg"
+              className="size-11"
+              aria-label="Categories could not load"
+            />
+          }
         >
           <AlertCircle aria-hidden="true" />
-        </Button>
-        <div
-          role="group"
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
           aria-label="Category filter error and retry"
-          className="invisible absolute top-full right-0 z-50 mt-2 w-72 rounded-lg border border-border bg-popover p-3 text-sm text-popover-foreground opacity-0 shadow-md transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          className="w-72 p-3"
         >
-          <p id="category-filter-error">{taskErrorText(categoriesQuery.error)}</p>
+          <p>{taskErrorText(categoriesQuery.error)}</p>
           <Button className="mt-3 w-full" size="sm" onClick={() => void categoriesQuery.refetch()}>
             <RotateCw aria-hidden="true" /> Retry categories
           </Button>
-        </div>
-      </div>
+        </PopoverContent>
+      </Popover>
     );
   }
 
@@ -69,15 +73,25 @@ export function ToDoCategoryFilter() {
             type="button"
             variant={categoryId ? "secondary" : "outline"}
             size="icon-lg"
-            className="size-11"
-            aria-label="Filter by category"
+            className="relative size-11"
+            aria-label={
+              categoryId
+                ? `Filter by category; Active category: ${categoriesQuery.data.items.find((category) => category.id === categoryId)?.label ?? categoryId}`
+                : "Filter by category"
+            }
             title="Filter by category"
           />
         }
       >
         <Filter aria-hidden="true" />
+        {categoryId && (
+          <Check
+            aria-hidden="true"
+            className="absolute top-0 right-0 size-3 rounded-full bg-background"
+          />
+        )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 p-3">
+      <PopoverContent align="end" aria-label="Category filter" className="w-64 p-3">
         <h2 className="px-1 pb-1 font-semibold">Category</h2>
         <RadioGroup
           aria-label="Category"

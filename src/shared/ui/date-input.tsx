@@ -51,11 +51,12 @@ export function DateInput({ value, onChange, onBlur, label, error, disabled }: D
             {value || "No date"}
           </span>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-2">
+        <PopoverContent align="start" aria-label="Choose date" className="w-auto p-2">
           <Calendar
             mode="single"
             timeZone="UTC"
             selected={dateFromValue(value)}
+            defaultMonth={dateFromValue(value)}
             onSelect={(date) => {
               onChange(date?.toISOString().slice(0, 10) ?? "");
               setOpen(false);

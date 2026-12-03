@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import type { TaskDraft } from "../schemas/to-do.schema";
 import { ToDoCategoryField } from "../components/ToDoCategoryField";
@@ -9,6 +9,7 @@ import { installToDoStoryApi, storyApiError, type ToDoStoryApi } from "./to-do-s
 import { retryStoryRequest } from "./to-do-story-interactions";
 
 let api: ToDoStoryApi;
+const submitTask = fn();
 function ToDoCategoryFieldPreview({
   categoryId = "",
   serverError,
@@ -21,7 +22,13 @@ function ToDoCategoryFieldPreview({
   return (
     <ToDoStoryProviders>
       <FormProvider {...form}>
-        <form className="w-80" onSubmit={(event) => event.preventDefault()}>
+        <form
+          className="w-80"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitTask();
+          }}
+        >
           <ToDoCategoryField serverError={serverError} />
           <output aria-label="Selected category">{selected}</output>
         </form>
@@ -37,6 +44,7 @@ const meta = {
   args: {},
   beforeEach: () => {
     api = installToDoStoryApi();
+    submitTask.mockClear();
     return api.restore;
   },
 } satisfies Meta<typeof ToDoCategoryFieldPreview>;
@@ -75,6 +83,13 @@ export const Change: Story = {
     );
     await expect(trigger).toHaveTextContent("Work");
     await expect(canvas.getByLabelText("Selected category")).toHaveTextContent("work");
+    await waitFor(
+      () =>
+        expect(
+          within(canvasElement.ownerDocument.body).queryByRole("listbox"),
+        ).not.toBeInTheDocument(),
+      { timeout: 5000 },
+    );
   },
 };
 export const Loading: Story = {
@@ -122,5 +137,45 @@ export const FieldError: Story = {
     const trigger = await canvas.findByRole("combobox", { name: "Category" });
     await expect(trigger).toHaveAttribute("aria-invalid", "true");
     await expect(trigger).toHaveAccessibleDescription("Choose an available category.");
+  },
+};
+
+export const CategorySubmitIsIsolated: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "New category" }),
+    );
+    const dialog = within(await body.findByRole("dialog", { name: "New category" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Create category" }));
+    await expect(dialog.getByText("Enter a category name.")).toBeVisible();
+    await expect(submitTask).not.toHaveBeenCalled();
+    let finish!: (response: Response) => void;
+    api.respond(
+      "POST",
+      "/task-categories",
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await userEvent.type(name, "New category");
+    await userEvent.click(dialog.getByRole("button", { name: "Create category" }));
+    await waitFor(() => expect(dialog.getByRole("button", { name: "Creating…" })).toBeDisabled());
+    await userEvent.type(name, " edited");
+    await expect(dialog.getByRole("button", { name: "Creating…" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await expect(submitTask).not.toHaveBeenCalled();
+    finish(Response.json({ id: "new", label: "New category", isDefault: false }));
+    await waitFor(
+      () => expect(body.queryByRole("dialog", { name: "New category" })).not.toBeInTheDocument(),
+      { timeout: 5000 },
+    );
+    await expect(within(canvasElement).getByLabelText("Selected category")).toHaveTextContent(
+      "new",
+    );
+    await expect(api.requests.filter((request) => request.method === "POST")).toHaveLength(1);
+    await expect(submitTask).not.toHaveBeenCalled();
   },
 };

@@ -71,11 +71,7 @@ export const RetryDetails: Story = {
 export const CancelAndReopen: Story = {
   args: { onBeforeOpen: undefined },
   play: async ({ canvasElement }) => {
-    const body = await openLoadedEditor(canvasElement);
-    await userEvent.click(body.getByRole("button", { name: "Cancel" }));
-    await waitFor(() =>
-      expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
-    );
+    const body = await cancelLoadedEditor(canvasElement);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Edit task" }));
     await expect(
       await body.findByRole("textbox", { name: "Title" }, { timeout: 10000 }),
@@ -85,9 +81,7 @@ export const CancelAndReopen: Story = {
 export const Save: Story = {
   play: async ({ canvasElement }) => {
     const body = await openLoadedEditor(canvasElement);
-    const title = body.getByRole("textbox", { name: "Title" });
-    await userEvent.clear(title);
-    await userEvent.type(title, "Updated task title");
+    await editTitle(body, "Updated task title");
     await userEvent.click(body.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(body.getByText("Task updated")).toBeVisible());
     const request = api.requests.find((item) => item.method === "PATCH")!;
@@ -150,12 +144,107 @@ export const Delete: Story = {
   },
 };
 
+export const PreserveDraftAfterCategoryAndConflict: Story = {
+  play: async ({ canvasElement }) => {
+    const body = await openLoadedEditor(canvasElement);
+    const title = await editTitle(body, "Unsaved draft");
+    const refreshed = { ...storyTask, title: "Changed on server", version: 2 };
+    let finishRead!: (response: Response) => void;
+    api.respond(
+      "GET",
+      "/tasks/" + storyTask.id,
+      () =>
+        new Promise<Response>((resolve) => {
+          finishRead = resolve;
+        }),
+    );
+    api.respond("POST", "/task-categories", () =>
+      Response.json({ id: "new", label: "New", isDefault: false }),
+    );
+    await userEvent.click(body.getByRole("button", { name: "New category" }));
+    const dialog = within(await body.findByRole("dialog", { name: "New category" }));
+    await userEvent.type(dialog.getByRole("textbox", { name: "Name" }), "New");
+    await userEvent.click(dialog.getByRole("button", { name: "Create category" }));
+    await waitFor(() => expect(typeof finishRead).toBe("function"));
+    await expect(title).toBeInTheDocument();
+    await expect(title).toHaveValue("Unsaved draft");
+    await expect(api.requests.some((request) => request.method === "PATCH")).toBe(false);
+    finishRead(Response.json(refreshed));
+    api.respond("GET", "/tasks/" + storyTask.id, () => Response.json(refreshed));
+    api.respond("PATCH", "/tasks/" + storyTask.id, () =>
+      Response.json({ error: { code: "CONFLICT", message: "Conflict" } }, { status: 409 }),
+    );
+    await waitFor(() => expect(body.getByRole("button", { name: "Save changes" })).toBeEnabled());
+    await expect(body.getByRole("textbox", { name: "Title" })).toBe(title);
+    await userEvent.click(body.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(body.getByText(/changed elsewhere/)).toBeVisible());
+    await expect(body.getByRole("textbox", { name: "Title" })).toBe(title);
+    await expect(body.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
+    await expect(
+      api.requests.find((request) => request.method === "PATCH")!.headers.get("If-Match"),
+    ).toBe('"1"');
+  },
+};
+
+export const PendingSaveCannotDismiss: Story = {
+  play: async ({ canvasElement }) => {
+    let finish!: (response: Response) => void;
+    api.respond(
+      "PATCH",
+      "/tasks/" + storyTask.id,
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const body = await submitEditor(canvasElement);
+    await waitFor(() => expect(body.getByRole("button", { name: "Saving…" })).toBeDisabled());
+    await userEvent.click(body.getByRole("button", { name: "Close" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(body.getByRole("dialog", { name: "Edit task" })).toBeVisible();
+    finish(Response.json({ ...storyTask, version: 2 }));
+    await waitFor(() =>
+      expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
+    );
+  },
+};
+
 async function openEditor(canvasElement: HTMLElement) {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Edit task" }));
   const body = within(canvasElement.ownerDocument.body);
   await waitFor(() => expect(body.getByRole("dialog", { name: "Edit task" })).toBeVisible());
   return body;
 }
+
+export const ReopenReadsLatestVersion: Story = {
+  play: async ({ canvasElement }) => {
+    const body = await cancelLoadedEditor(canvasElement);
+    let finish!: (response: Response) => void;
+    api.respond(
+      "GET",
+      "/tasks/" + storyTask.id,
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await openEditor(canvasElement);
+    await expect(await body.findByRole("status", { name: "Loading task details" })).toBeVisible();
+    await expect(body.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
+    finish(Response.json({ ...storyTask, title: "Latest server title", version: 2 }));
+    await expect(await body.findByRole("textbox", { name: "Title" })).toHaveValue(
+      "Latest server title",
+    );
+    api.respond("GET", "/tasks/" + storyTask.id, () => Response.json({ ...storyTask, version: 2 }));
+    await userEvent.click(body.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
+    );
+    await expect(
+      api.requests.find((request) => request.method === "PATCH")!.headers.get("If-Match"),
+    ).toBe('"2"');
+  },
+};
 
 async function openLoadedEditor(canvasElement: HTMLElement) {
   const body = await openEditor(canvasElement);
@@ -166,5 +255,21 @@ async function openLoadedEditor(canvasElement: HTMLElement) {
 async function submitEditor(canvasElement: HTMLElement) {
   const body = await openLoadedEditor(canvasElement);
   await userEvent.click(body.getByRole("button", { name: "Save changes" }));
+  return body;
+}
+
+async function editTitle(body: ReturnType<typeof within>, value: string) {
+  const title = body.getByRole("textbox", { name: "Title" });
+  await userEvent.clear(title);
+  await userEvent.type(title, value);
+  return title;
+}
+
+async function cancelLoadedEditor(canvasElement: HTMLElement) {
+  const body = await openLoadedEditor(canvasElement);
+  await userEvent.click(body.getByRole("button", { name: "Cancel" }));
+  await waitFor(() =>
+    expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
+  );
   return body;
 }

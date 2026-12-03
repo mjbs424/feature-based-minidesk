@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ToDoCompletionSummary } from "../components/ToDoCompletionSummary";
 import { ToDoApiPreview } from "./ToDoApiPreview";
+import { client } from "@/shared/api/api-client";
 
 function ToDoCompletionSummaryPreview({
   state = "loaded",
@@ -18,6 +19,12 @@ const meta = {
   title: "To-do/ToDoCompletionSummary",
   component: ToDoCompletionSummaryPreview,
   parameters: { layout: "centered" },
+  beforeEach: () => {
+    const previous = client.getConfig();
+    return () => {
+      client.setConfig(previous);
+    };
+  },
 } satisfies Meta<typeof ToDoCompletionSummaryPreview>;
 
 export default meta;

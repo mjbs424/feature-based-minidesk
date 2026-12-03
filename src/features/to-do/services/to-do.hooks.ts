@@ -49,6 +49,7 @@ export function useTaskDetail(taskId: string | undefined) {
     select: (task) => ({
       task,
       defaultValues: {
+        version: task.version,
         title: task.title,
         notes: draftText(task.notes),
         categoryId: task.categoryId,
@@ -106,8 +107,13 @@ export function useCreateTaskCategory() {
 export function useUpdateTask() {
   return useTaskMutation(
     (variables: { task: Task; draft: TaskDraft } | { task: Task; patch: TaskPatch }) => {
-      const patch = "draft" in variables ? taskInputFromDraft(variables.draft) : variables.patch;
-      return taskService.update(variables.task, patch);
+      if ("draft" in variables) {
+        return taskService.update(
+          { ...variables.task, version: variables.draft.version ?? variables.task.version },
+          taskInputFromDraft(variables.draft),
+        );
+      }
+      return taskService.update(variables.task, variables.patch);
     },
   );
 }

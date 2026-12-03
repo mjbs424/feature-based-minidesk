@@ -36,9 +36,9 @@ export function ToDoFilters() {
             </Button>
           ))}
         </div>
-        <div className="order-1 flex items-center justify-between gap-3 lg:order-2 lg:justify-end">
+        <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:order-2 lg:justify-end">
           <h2 className="text-xl font-bold lg:hidden">Quick view</h2>
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2.5">
             <ToDoAdd
               trigger={(open) => (
                 <Button size="lg" className="h-11" onClick={open}>

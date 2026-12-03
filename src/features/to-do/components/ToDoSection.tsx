@@ -75,7 +75,7 @@ export function ToDoSection({ view, className = "" }: { view: TaskView; classNam
 
   let content: ReactNode = <SectionLoading title={title} />;
 
-  if (list.isError) {
+  if (list.isError && !list.data) {
     content = (
       <ErrorMessage
         message={taskErrorText(list.error)}
@@ -83,9 +83,9 @@ export function ToDoSection({ view, className = "" }: { view: TaskView; classNam
         className="mx-0 mt-0"
       />
     );
-  } else if (list.isSuccess && tasks.length === 0) {
+  } else if (list.data && tasks.length === 0) {
     content = <SectionEmpty view={view} filtered={filtered} />;
-  } else if (list.isSuccess) {
+  } else if (list.data) {
     content = (
       <>
         <ItemGroup className="gap-0">
@@ -118,7 +118,16 @@ export function ToDoSection({ view, className = "" }: { view: TaskView; classNam
           </span>
         )}
       </div>
-      <Card className="min-h-32 p-4 shadow-surface sm:p-5">{content}</Card>
+      <Card className="min-h-32 p-4 shadow-surface sm:p-5">
+        {content}
+        {list.isError && list.data && (
+          <ErrorMessage
+            message={taskErrorText(list.error)}
+            onRetry={() => void (list.isFetchNextPageError ? list.fetchNextPage() : list.refetch())}
+            className="mx-0 mt-4"
+          />
+        )}
+      </Card>
     </section>
   );
 }

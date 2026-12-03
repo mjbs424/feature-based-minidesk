@@ -40,6 +40,13 @@ must block interaction with that editor. Connect external footer submit buttons
 to the form with a unique form ID and the button's form attribute. Enable submit
 after the lazy form is ready.
 
+Keep the edit revision alongside the fields in React Hook Form's default values
+for conflict detection. Background refetches must not unmount or reset the draft.
+Do not mirror query results in component state or set state during rendering to
+preserve it. Block sheet dismissal while a save is pending so an earlier response
+cannot close a reopened draft. A nested dialog's form must stop submit propagation
+before validation, including invalid submits.
+
 Use React Hook Form and a feature Zod schema for multi-field forms. Keep simple
 text/date/time fields in the main form instead of extracting pass-through
 wrappers. A focused resource field may own its query and loading/retry state.
