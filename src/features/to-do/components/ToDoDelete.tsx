@@ -34,7 +34,9 @@ export function ToDoDelete({ task, onDeleted }: { task: Task; onDeleted: () => v
       </Button>
       <ConfirmDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(nextOpen) => {
+          if (!isPending) setOpen(nextOpen);
+        }}
         title="Delete this task?"
         description={"This action cannot be undone."}
         confirmLabel="Delete"

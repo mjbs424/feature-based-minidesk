@@ -144,6 +144,34 @@ export const Delete: Story = {
   },
 };
 
+export const PendingDeleteCannotDismiss: Story = {
+  play: async ({ canvasElement }) => {
+    let finish!: (response: Response) => void;
+    api.respond(
+      "DELETE",
+      "/tasks/" + storyTask.id,
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const body = await openLoadedEditor(canvasElement);
+    await userEvent.click(body.getByRole("button", { name: "Delete" }));
+    const confirmation = await body.findByRole("alertdialog", { name: "Delete this task?" });
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(within(confirmation).getByRole("button", { name: "Delete" })).toBeDisabled(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(confirmation).toBeVisible();
+    finish(new Response(null, { status: 204 }));
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
+    );
+  },
+};
+
 export const PreserveDraftAfterCategoryAndConflict: Story = {
   play: async ({ canvasElement }) => {
     const body = await openLoadedEditor(canvasElement);
