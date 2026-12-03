@@ -132,9 +132,7 @@ export const FieldFailure: Story = {
 };
 export const Delete: Story = {
   play: async ({ canvasElement }) => {
-    const body = await openLoadedEditor(canvasElement);
-    await userEvent.click(body.getByRole("button", { name: "Delete" }));
-    const confirmation = await body.findByRole("alertdialog", { name: "Delete this task?" });
+    const { body, confirmation } = await openDeleteConfirmation(canvasElement);
     await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(body.getByText("Task deleted")).toBeVisible());
     await waitFor(() =>
@@ -155,9 +153,7 @@ export const PendingDeleteCannotDismiss: Story = {
           finish = resolve;
         }),
     );
-    const body = await openLoadedEditor(canvasElement);
-    await userEvent.click(body.getByRole("button", { name: "Delete" }));
-    const confirmation = await body.findByRole("alertdialog", { name: "Delete this task?" });
+    const { body, confirmation } = await openDeleteConfirmation(canvasElement);
     await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }));
     await waitFor(() =>
       expect(within(confirmation).getByRole("button", { name: "Delete" })).toBeDisabled(),
@@ -278,6 +274,13 @@ async function openLoadedEditor(canvasElement: HTMLElement) {
   const body = await openEditor(canvasElement);
   await body.findByRole("textbox", { name: "Title" }, { timeout: 10000 });
   return body;
+}
+
+async function openDeleteConfirmation(canvasElement: HTMLElement) {
+  const body = await openLoadedEditor(canvasElement);
+  await userEvent.click(body.getByRole("button", { name: "Delete" }));
+  const confirmation = await body.findByRole("alertdialog", { name: "Delete this task?" });
+  return { body, confirmation };
 }
 
 async function submitEditor(canvasElement: HTMLElement) {

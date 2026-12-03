@@ -46,7 +46,7 @@ see [design.md](design.md) for visual direction.
 
 `src/app` owns application bootstrap, the single stable TanStack Query client and
 provider, and top-level composition. The API server owns the active shared data
-generation and its scheduled reset.
+generation and any reset due before handling a request.
 `src/routes` owns URL-to-page adapters, not feature behavior. Each feature owns its
 page, feature-specific UI, domain rules, state, validation, and API operations.
 `shared` is for code that is independent of any feature's domain vocabulary;
