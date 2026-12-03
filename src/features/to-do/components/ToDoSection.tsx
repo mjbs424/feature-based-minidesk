@@ -118,7 +118,7 @@ export function ToDoSection({ view, className = "" }: { view: TaskView; classNam
           </span>
         )}
       </div>
-      <Card className="min-h-32 p-4 shadow-surface sm:p-5">
+      <Card className="p-4 shadow-surface sm:p-5">
         {content}
         {list.isError && list.data && (
           <ErrorMessage
