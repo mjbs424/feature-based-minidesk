@@ -54,7 +54,7 @@ function SearchForm({ query, onApply }: { query?: string; onApply: (query: strin
         maxLength={160}
         onChange={(event) => setDraftQuery(event.target.value)}
         placeholder="Search tasks…"
-        className="h-full min-w-0 flex-1 border-0 bg-transparent px-1 py-0 shadow-none outline-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
+        className="h-full min-w-0 flex-1 border-0 bg-transparent px-1 py-0 shadow-none outline-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
       />
       {draftQuery.length > 0 && (
         <Button

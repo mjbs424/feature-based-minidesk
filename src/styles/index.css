@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Bundle Sonner styles because the deployment CSP blocks its injected style tag. */
+@import "sonner/dist/styles.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));
 
