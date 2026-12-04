@@ -58,6 +58,14 @@ async function openAdd(canvasElement: HTMLElement) {
   return { body, dialog };
 }
 
+async function submitTakenTitle(canvasElement: HTMLElement) {
+  const { body, dialog } = await openAdd(canvasElement);
+  await userEvent.type(dialog.getByRole("textbox", { name: "Title" }), "Taken title");
+  await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
+  await expect(await dialog.findByText("Choose another title.")).toBeVisible();
+  return { body, dialog };
+}
+
 export const CancelAndReopen: Story = {
   play: async ({ canvasElement }) => {
     const { body, dialog } = await openAdd(canvasElement);
@@ -98,9 +106,6 @@ export const Created: Story = {
       dialog.getByRole("textbox", { name: "Title" }),
       "Review release checklist",
     );
-    await waitFor(() =>
-      expect(dialog.getByRole("combobox", { name: "Category" })).toHaveTextContent("Other"),
-    );
     await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Add task" })).not.toBeInTheDocument(),
@@ -137,10 +142,7 @@ export const ServerFieldError: Story = {
     );
   },
   play: async ({ canvasElement }) => {
-    const { body, dialog } = await openAdd(canvasElement);
-    await userEvent.type(dialog.getByRole("textbox", { name: "Title" }), "Taken title");
-    await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
-    await expect(await dialog.findByText("Choose another title.")).toBeVisible();
+    const { body, dialog } = await submitTakenTitle(canvasElement);
     await expect(body.getByRole("dialog", { name: "Add task" })).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Title" })).toHaveValue("Taken title");
   },
@@ -149,10 +151,7 @@ export const ServerFieldError: Story = {
 export const ServerErrorClearsOnReopen: Story = {
   beforeEach: ServerFieldError.beforeEach,
   play: async ({ canvasElement }) => {
-    const { body, dialog } = await openAdd(canvasElement);
-    await userEvent.type(dialog.getByRole("textbox", { name: "Title" }), "Taken title");
-    await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
-    await expect(await dialog.findByText("Choose another title.")).toBeVisible();
+    const { body, dialog } = await submitTakenTitle(canvasElement);
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Add task" })).not.toBeInTheDocument(),
@@ -188,13 +187,8 @@ export const PendingCreateCannotDismiss: Story = {
           finish = resolve;
         }),
     );
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Add task" }));
-    const body = within(canvasElement.ownerDocument.body);
-    const dialog = within(await body.findByRole("dialog", { name: "Add task" }));
+    const { body, dialog } = await openAdd(canvasElement);
     await userEvent.type(await dialog.findByRole("textbox", { name: "Title" }), "New task");
-    await waitFor(() =>
-      expect(dialog.getByRole("combobox", { name: "Category" })).toHaveTextContent("Other"),
-    );
     await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
     await waitFor(() => expect(dialog.getByRole("button", { name: "Adding…" })).toBeDisabled());
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));

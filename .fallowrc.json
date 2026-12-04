@@ -1,6 +1,6 @@
 {
   "entry": ["api/minidesk/v1.ts"],
-  "ignorePatterns": ["src/shared/api/generated/**"],
+  "ignorePatterns": ["src/shared/api/generated/**", ".agents/**"],
   "health": {
     "coverage": "coverage/src/coverage-final.json",
     "ignore": ["api/minidesk/**", "server/minidesk/**"]
