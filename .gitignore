@@ -36,10 +36,10 @@ dist-ssr
 # dotenv environment variable files
 .env
 .env.*
-!.env.example
 
 .vercel
 .env*
+!.env.example
 storybook-static/
 coverage/
 playwright-report/

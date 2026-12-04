@@ -2,7 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { resolve } from "node:path";
 
 const vp = resolve("node_modules/vite-plus/bin/vp");
-const env = { ...process.env, CI: "1", VITE_API_BASE_URL: "/api/minidesk/v1" };
+const env = { ...process.env, CI: "1" };
 execFileSync(process.execPath, [vp, "build"], { env, stdio: "inherit" });
 const preview = spawn(
   process.execPath,

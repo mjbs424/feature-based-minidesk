@@ -64,8 +64,6 @@ jobs:
       - run: pnpm run doctor
         timeout-minutes: 5
       - run: pnpm run build
-        env:
-          VITE_API_BASE_URL: /api/minidesk/v1
       - name: Package frontend and MiniDesk Function for Vercel
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -109,7 +107,6 @@ jobs:
     env:
       CI: "1"
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/minidesk_test
-      VITE_API_BASE_URL: /api/minidesk/v1
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

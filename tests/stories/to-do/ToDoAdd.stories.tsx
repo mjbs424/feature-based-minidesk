@@ -52,6 +52,9 @@ async function openAdd(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);
   const dialog = within(await body.findByRole("dialog", { name: "Add task" }));
   await dialog.findByRole("textbox", { name: "Title" });
+  await waitFor(() =>
+    expect(dialog.getByRole("combobox", { name: "Category" })).toHaveTextContent("Other"),
+  );
   return { body, dialog };
 }
 

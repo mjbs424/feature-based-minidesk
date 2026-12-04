@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { API_BASE_URL } from "../../../src/shared/api/api-config";
 
 async function addTask(page: import("@playwright/test").Page, title: string) {
   await page.goto("/");
@@ -23,7 +24,7 @@ test("a created task remains visible after refresh", async ({ page }, testInfo) 
 test("invalid input stays in the Add task sheet without creating a task", async ({ page }) => {
   const writes: string[] = [];
   page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().endsWith("/api/minidesk/v1/tasks"))
+    if (request.method() === "POST" && request.url().endsWith(`${API_BASE_URL}/tasks`))
       writes.push(request.url());
   });
   await page.goto("/");

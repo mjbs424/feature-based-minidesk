@@ -1,11 +1,14 @@
 import { http } from "msw";
 import type { MswApi } from "msw-storybook-addon/types";
+import { API_BASE_URL } from "@/shared/api/api-config";
 import type { Task, TaskPatch } from "@/shared/api/generated/types.gen";
 import { storyCategories, storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
 export function installToDoStoryApi(msw: MswApi) {
+  const apiBasePath = new URL(API_BASE_URL, "http://storybook.local").pathname;
+  const apiBasePattern = apiBasePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const requests: Request[] = [];
   const routes = new Map<string, Handler>();
   let task = structuredClone(storyTask);
@@ -25,16 +28,16 @@ export function installToDoStoryApi(msw: MswApi) {
   routes.set(`DELETE /tasks/${task.id}`, () => new Response(null, { status: 204 }));
 
   msw.use(
-    http.all(/\/api\/minidesk\/v1\/(?:tasks|task-categories)(?:\/|$)/, async ({ request }) => {
-      requests.push(request.clone());
-      const pathname = new URL(request.url).pathname.replace(
-        /^.*(?=\/(?:tasks|task-categories)(?:\/|$))/,
-        "",
-      );
-      const handler = routes.get(`${request.method} ${pathname}`);
-      if (!handler) throw new Error(`Unexpected story request: ${request.method} ${pathname}`);
-      return handler(request);
-    }),
+    http.all(
+      new RegExp(`${apiBasePattern}/(?:tasks|task-categories)(?:/|$)`),
+      async ({ request }) => {
+        requests.push(request.clone());
+        const pathname = new URL(request.url).pathname.slice(apiBasePath.length);
+        const handler = routes.get(`${request.method} ${pathname}`);
+        if (!handler) throw new Error(`Unexpected story request: ${request.method} ${pathname}`);
+        return handler(request);
+      },
+    ),
   );
 
   return {

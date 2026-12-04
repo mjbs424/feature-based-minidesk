@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
+import { API_BASE_URL } from "./src/shared/api/api-config";
 
 if (existsSync(".env.e2e.local")) loadEnvFile(".env.e2e.local");
 
@@ -36,7 +37,7 @@ export default defineConfig({
   webServer: [
     {
       command: "node tests/fixtures/app/start-e2e-api.mjs",
-      url: `${api}/api/minidesk/v1/task-categories`,
+      url: `${api}${API_BASE_URL}/task-categories`,
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -45,7 +46,7 @@ export default defineConfig({
       url: baseURL,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { PLAYWRIGHT_TEST: "1", VITE_API_BASE_URL: "/api/minidesk/v1" },
+      env: { PLAYWRIGHT_TEST: "1" },
     },
   ],
   globalSetup: "./tests/fixtures/app/e2e-setup.ts",

@@ -24,6 +24,6 @@ export default defineConfig({
     url: "http://127.0.0.1:6106/index.json",
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { CI: "1", VITE_API_BASE_URL: "/api/minidesk/v1" },
+    env: { CI: "1" },
   },
 });

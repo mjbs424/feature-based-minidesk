@@ -2,12 +2,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { client } from "@/shared/api/api-client";
+import { API_BASE_URL } from "@/shared/api/api-config";
 import { taskService } from "@/features/to-do/services/to-do.service";
 import { ApiError } from "@/shared/api/api-error";
 import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 
 // An unreachable host makes a missed MSW handler fail closed.
-const origin = "http://minidesk.test.invalid/api/minidesk/v1";
+const origin = new URL(API_BASE_URL, "http://minidesk.test.invalid").toString();
 const server = setupServer();
 const previous = client.getConfig();
 

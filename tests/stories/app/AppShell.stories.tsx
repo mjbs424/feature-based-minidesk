@@ -16,16 +16,17 @@ import { RealUserMonitoringPage } from "@/features/real-user-monitoring/RealUser
 import { ToDoPage } from "@/features/to-do/ToDoPage.tsx";
 import { AppShellContent } from "@/app/AppShell.tsx";
 import { StoryThemeContext } from "@/app/theme.ts";
+import { API_BASE_URL } from "@/shared/api/api-config";
 
 function installShellStoryApi(msw: MswApi) {
   msw.use(
-    http.get("*/api/minidesk/v1/tasks/summary", () =>
+    http.get(`${API_BASE_URL}/tasks/summary`, () =>
       HttpResponse.json({ today: 0, upcoming: 0, completed: 0, total: 0 }),
     ),
-    http.get("*/api/minidesk/v1/task-categories", () =>
+    http.get(`${API_BASE_URL}/task-categories`, () =>
       HttpResponse.json({ items: [{ id: "default", label: "Personal", isDefault: true }] }),
     ),
-    http.get("*/api/minidesk/v1/tasks", () => HttpResponse.json({ items: [], nextCursor: null })),
+    http.get(`${API_BASE_URL}/tasks`, () => HttpResponse.json({ items: [], nextCursor: null })),
   );
 }
 
