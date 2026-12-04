@@ -16,6 +16,7 @@ await build({
 const require = createRequire(import.meta.url);
 const handler = require("../.local-tools/minidesk-handler.cjs").default;
 const server = createServer(handler);
-server.listen(3100, "127.0.0.1", () => {
-  console.log("MiniDesk API ready at http://127.0.0.1:3100/api/minidesk/v1/task-categories");
+const port = Number(process.env.MINIDESK_API_PORT ?? 3100);
+server.listen(port, "127.0.0.1", () => {
+  console.log(`MiniDesk API ready at http://127.0.0.1:${port}/api/minidesk/v1/task-categories`);
 });

@@ -1,8 +1,10 @@
 import "../src/styles/index.css";
+import { mswLoader } from "msw-storybook-addon/csf3";
 import { useGlobals } from "storybook/preview-api";
 import { ThemePreview } from "./ThemePreview";
 
 const preview = {
+  tags: ["autodocs"],
   globalTypes: {
     theme: {
       description: "Color theme",
@@ -15,6 +17,7 @@ const preview = {
     },
   },
   initialGlobals: { theme: "light" },
+  loaders: [mswLoader()],
   decorators: [
     (Story, context) => {
       const [, updateGlobals] = useGlobals();

@@ -42,3 +42,8 @@ dist-ssr
 .env*
 storybook-static/
 coverage/
+playwright-report/
+test-results/
+.vitest/
+.stryker-tmp/
+reports/mutation/

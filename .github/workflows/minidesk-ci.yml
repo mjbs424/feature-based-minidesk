@@ -46,11 +46,19 @@ jobs:
         timeout-minutes: 5
       - run: pnpm exec vp check
       - run: pnpm test
-      - name: Test To-do in installed Chrome
-        run: pnpm run test:to-do
-        timeout-minutes: 5
+      - name: Unit, integration, story interaction, and source coverage
+        run: pnpm run test:coverage
+        timeout-minutes: 12
         env:
           PLAYWRIGHT_CHANNEL: chrome
+      - name: Upload source coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-coverage
+          path: coverage/src/
+          if-no-files-found: ignore
+          retention-days: 7
       - run: pnpm run audit
         timeout-minutes: 5
       - run: pnpm run doctor
@@ -77,8 +85,90 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  browser-tests:
+    name: Browser journeys (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: minidesk_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d minidesk_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      CI: "1"
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/minidesk_test
+      VITE_API_BASE_URL: /api/minidesk/v1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.21.0
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Run real API journeys and accessibility checks
+        run: pnpm exec playwright test --project=${{ matrix.browser }}
+        timeout-minutes: 15
+      - name: Upload browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-${{ matrix.browser }}-evidence
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  visual-tests:
+    name: Storybook visual baselines
+    runs-on: windows-latest
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.21.0
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - name: Compare stories with reviewed images
+        run: pnpm run test:visual
+        timeout-minutes: 15
+      - name: Upload visual failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-evidence
+          path: |
+            playwright-report/visual/
+            test-results/visual/
+          if-no-files-found: ignore
+          retention-days: 7
+
   preview:
-    needs: checks
+    needs: [checks, browser-tests, visual-tests]
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       actions: read
@@ -94,7 +184,7 @@ jobs:
       VERCEL_PREVIEW_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_PREVIEW_AUTOMATION_BYPASS_SECRET }}
 
   production:
-    needs: checks
+    needs: [checks, browser-tests, visual-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       actions: read

@@ -85,7 +85,7 @@ function NavigationLink({ page, mobile }: { page: Page; mobile: boolean }) {
       </span>
     </Link>
   );
-  return mobile ? <SheetClose render={link} /> : link;
+  return mobile ? <SheetClose nativeButton={false} render={link} /> : link;
 }
 
 function NavigationPanel({
