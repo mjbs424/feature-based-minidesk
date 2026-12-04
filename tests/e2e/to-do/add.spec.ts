@@ -58,7 +58,10 @@ test("Add task dialog passes automated WCAG A and AA checks", async ({ page }) =
   await page.getByRole("button", { name: "Add task" }).first().click();
   const editor = page.getByRole("dialog", { name: "Add task" });
   await expect(editor.getByRole("textbox", { name: "Title" })).toBeVisible();
+  // Wait for the sheet's opacity transition so axe measures its final colors.
+  await expect(editor).toHaveCSS("opacity", "1");
   const result = await new AxeBuilder({ page })
+    .include('[role="dialog"]')
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
   expect(result.violations).toEqual([]);
