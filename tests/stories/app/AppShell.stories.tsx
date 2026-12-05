@@ -19,15 +19,16 @@ import { StoryThemeContext } from "@/app/theme.ts";
 import { API_BASE_PATH, API_BASE_URL } from "@/shared/api/api-config";
 
 function installShellStoryApi(msw: MswApi) {
-  const apiBasePattern = API_BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const apiBaseUrl = API_BASE_URL.replace(/\/+$/, "");
+  const apiBasePattern = API_BASE_PATH.replace(/\/+$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   msw.use(
-    http.get(`${API_BASE_URL}/tasks/summary`, () =>
+    http.get(`${apiBaseUrl}/tasks/summary`, () =>
       HttpResponse.json({ today: 0, upcoming: 0, completed: 0, total: 0 }),
     ),
-    http.get(`${API_BASE_URL}/task-categories`, () =>
+    http.get(`${apiBaseUrl}/task-categories`, () =>
       HttpResponse.json({ items: [{ id: "default", label: "Personal", isDefault: true }] }),
     ),
-    http.get(`${API_BASE_URL}/tasks`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    http.get(`${apiBaseUrl}/tasks`, () => HttpResponse.json({ items: [], nextCursor: null })),
     http.all(new RegExp(`${apiBasePattern}(?:/|$)`), () =>
       HttpResponse.json({ error: "Unmocked API request in App Shell story" }, { status: 501 }),
     ),

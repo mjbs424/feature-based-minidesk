@@ -1,8 +1,9 @@
 import { execFileSync, spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { API_BASE_URL } from "../../../src/shared/api/api-config.ts";
 
 const vp = resolve("node_modules/vite-plus/bin/vp");
-const env = { ...process.env, CI: "1" };
+const env = { ...process.env, CI: "1", VITE_API_BASE_URL: API_BASE_URL };
 execFileSync(process.execPath, [vp, "build"], { env, stdio: "inherit" });
 const preview = spawn(
   process.execPath,

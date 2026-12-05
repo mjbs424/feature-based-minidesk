@@ -7,7 +7,7 @@ import { storyCategories, storyTask } from "../../fixtures/to-do/to-do-story-fix
 type Handler = (request: Request) => Response | Promise<Response>;
 
 export function installToDoStoryApi(msw: MswApi) {
-  const apiBasePath = API_BASE_PATH;
+  const apiBasePath = API_BASE_PATH.replace(/\/+$/, "");
   const apiBasePattern = apiBasePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const requests: Request[] = [];
   const routes = new Map<string, Handler>();

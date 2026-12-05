@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 type StoryEntry = { id: string; title: string; name: string; type: string };
-const storybookUrl = "http://127.0.0.1:6106";
+const storybookUrl = `http://127.0.0.1:${process.env.MINIDESK_VISUAL_STORYBOOK_PORT ?? "6106"}`;
+const selectedStoryIds = process.env.MINIDESK_VISUAL_STORY_IDS?.split(",");
 
 export function compareDocumentedStories(
   prefixes: readonly string[],
@@ -19,6 +20,7 @@ export function compareDocumentedStories(
       if (
         entry.type === "story" &&
         prefixes.some((prefix) => entry.id.startsWith(prefix)) &&
+        (!selectedStoryIds || selectedStoryIds.includes(entry.id)) &&
         !excludedIds.some((id) => entry.id.startsWith(id)) &&
         !storiesById.has(entry.id)
       ) {

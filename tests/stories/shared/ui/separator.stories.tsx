@@ -11,6 +11,22 @@ const meta = {
       },
     },
   },
+} satisfies Meta<typeof Separator>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Horizontal: Story = {
+  decorators: [
+    (Story) => (
+      <div className="flex h-32 w-64 flex-col justify-center gap-4 p-4">
+        <p>Before</p>
+        <Story />
+        <p>After</p>
+      </div>
+    ),
+  ],
+};
+export const Vertical: Story = {
+  args: { orientation: "vertical" },
   decorators: [
     (Story) => (
       <div className="flex h-32 w-64 items-center gap-4 p-4">
@@ -20,8 +36,4 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Separator>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Horizontal: Story = {};
-export const Vertical: Story = { args: { orientation: "vertical" } };
+};

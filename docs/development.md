@@ -53,6 +53,7 @@ Mutation testing runs the complete `unit`, `integration-node`, `integration-brow
 Mutation reports are written under the ignored repository-level `reports/mutation/`, outside `public/` and the production `dist/` artifact. The generic MSW worker source used by Storybook is stored in `tests/fixtures/storybook/static/`; Storybook serves it at `/mockServiceWorker.js` so browser mocking can work. The production application build does not include it. Do not put scenario data, reports, credentials, or snapshots into Storybook's static directory.
 
 Visual snapshots use checked-in Chromium/Windows baselines. Review expected and actual images plus the diff before accepting updates; do not update snapshots merely to make a failing run green. `test:e2e:report` opens the most recent HTML E2E report and does not run tests itself. Inspect reports; Fallow's configured audit does not automatically gate every kind of finding.
+On Windows hosts where port 6106 is reserved, set `MINIDESK_VISUAL_STORYBOOK_PORT` to a free port before running visual tests. Set `MINIDESK_VISUAL_STORY_IDS` to comma-separated story IDs to compare only those stories during a focused baseline review; CI leaves both settings unset.
 
 The bundle-size check measures built JavaScript and CSS, not every static asset. The current Lighthouse check visits only the root To-do route, so it does not establish performance coverage for the other feature routes. Interpret both reports within these limits.
 

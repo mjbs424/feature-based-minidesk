@@ -11,6 +11,7 @@ import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 const origin = new URL(API_BASE_URL, "http://minidesk.test.invalid").toString();
 const server = setupServer();
 const previous = client.getConfig();
+const apiUrl = (path: string) => `${client.getConfig().baseUrl!.replace(/\/+$/, "")}${path}`;
 
 beforeAll(() => {
   server.listen();
@@ -33,7 +34,7 @@ describe("To-do service with an intercepted HTTP boundary", () => {
       endTime: null,
     };
     server.use(
-      http.post(`${origin}/tasks`, async ({ request }) => {
+      http.post(apiUrl("/tasks"), async ({ request }) => {
         expect(await request.json()).toEqual(input);
         return HttpResponse.json({ ...storyTask, title: input.title }, { status: 201 });
       }),
@@ -43,7 +44,7 @@ describe("To-do service with an intercepted HTTP boundary", () => {
 
   it("keeps Add task field errors from a 422 response", async () => {
     server.use(
-      http.post(`${origin}/tasks`, () =>
+      http.post(apiUrl("/tasks"), () =>
         HttpResponse.json(
           {
             error: {
@@ -65,7 +66,7 @@ describe("To-do service with an intercepted HTTP boundary", () => {
 
   it("maps a contracted category response through the real generated client", async () => {
     server.use(
-      http.get(`${origin}/task-categories`, () =>
+      http.get(apiUrl("/task-categories"), () =>
         HttpResponse.json({ items: [{ id: "work", label: "Work", isDefault: false }] }),
       ),
     );
@@ -76,7 +77,7 @@ describe("To-do service with an intercepted HTTP boundary", () => {
 
   it("preserves a server validation error without treating it as success", async () => {
     server.use(
-      http.post(`${origin}/task-categories`, () =>
+      http.post(apiUrl("/task-categories"), () =>
         HttpResponse.json(
           {
             error: {

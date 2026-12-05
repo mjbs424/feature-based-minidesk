@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { ToDoPage } from "@/features/to-do/ToDoPage";
+import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 import { ToDoStoryProviders } from "./ToDoStoryProviders";
 import { installToDoStoryApi } from "./to-do-story-api";
 
@@ -17,8 +18,25 @@ const meta = {
   beforeEach: ({ msw }) => {
     const api = installToDoStoryApi(msw);
     api.respond("GET", "/tasks/summary", () =>
-      Response.json({ today: 1, upcoming: 0, completed: 0, total: 1 }),
+      Response.json({ today: 1, upcoming: 1, completed: 0, total: 2 }),
     );
+    api.respond("GET", "/tasks", (request) => {
+      const view = new URL(request.url).searchParams.get("view");
+      const items =
+        view === "today"
+          ? [storyTask]
+          : view === "upcoming"
+            ? [
+                {
+                  ...storyTask,
+                  id: "upcoming-story-task",
+                  title: "Plan next week",
+                  dueDate: "2099-12-31",
+                },
+              ]
+            : [];
+      return Response.json({ items, nextCursor: null });
+    });
   },
   parameters: {
     layout: "fullscreen",
@@ -34,6 +52,8 @@ type Story = StoryObj<typeof meta>;
 export const Desktop: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("heading", { name: "My tasks" })).toBeVisible();
+    await expect(await within(canvasElement).findByText("Review project plan")).toBeVisible();
+    await expect(await within(canvasElement).findByText("Plan next week")).toBeVisible();
   },
 };
 export const MobileDark: Story = {

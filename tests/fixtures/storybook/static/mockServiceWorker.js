@@ -30,6 +30,8 @@ const pendingRequests = new Map()
 let hasRestoredActiveClientIds = false
 let isStoredActiveClientIdsOutdated = false
 let activeClientIdsStorePromise = Promise.resolve()
+let clientLifecyclePromise = Promise.resolve()
+let workerActivationPromise = Promise.resolve()
 const activeClientIdsRestorePromise = restoreActiveClientIds()
   .catch((error) => {
     console.error('[MSW] Failed to restore the active clients:', error)
@@ -43,7 +45,8 @@ addEventListener('install', function () {
 })
 
 addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim())
+  workerActivationPromise = self.clients.claim()
+  event.waitUntil(workerActivationPromise)
 })
 
 addEventListener('message', function (event) {
@@ -53,13 +56,16 @@ addEventListener('message', function (event) {
     return
   }
 
-  event.waitUntil(
-    (async () => {
+  const lifecycleMessage = event.data === 'CLIENT_CLOSE' || event.data === 'MOCK_ACTIVATE'
+  const previousLifecycle = clientLifecyclePromise
+  const task = (async () => {
+      if (lifecycleMessage) await previousLifecycle
       // Never mutate the active clients before they are restored,
       // otherwise storing them would persist an incomplete set.
       await activeClientIdsRestorePromise
 
       if (event.data === 'CLIENT_CLOSE') {
+        await workerActivationPromise
         const allClients = await self.clients.matchAll({
           type: 'window',
         })
@@ -149,8 +155,9 @@ addEventListener('message', function (event) {
           break
         }
       }
-    })(),
-  )
+    })()
+  if (lifecycleMessage) clientLifecyclePromise = task.catch(() => {})
+  event.waitUntil(task)
 })
 
 addEventListener('fetch', function (event) {

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const storybookPort = process.env.MINIDESK_VISUAL_STORYBOOK_PORT ?? "6106";
+
 export default defineConfig({
   testDir: "./tests/visual",
   testMatch: "**/*.spec.ts",
@@ -25,8 +27,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm exec storybook dev --ci --no-open --exact-port -p 6106 -h 127.0.0.1",
-    url: "http://127.0.0.1:6106/index.json",
+    command: `pnpm exec storybook dev --ci --no-open --exact-port -p ${storybookPort} -h 127.0.0.1`,
+    url: `http://127.0.0.1:${storybookPort}/index.json`,
     reuseExistingServer: false,
     timeout: 120_000,
     env: { CI: "1" },

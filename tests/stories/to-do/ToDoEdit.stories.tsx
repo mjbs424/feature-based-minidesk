@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { toast } from "sonner";
 import { ToDoEdit } from "@/features/to-do/components/ToDoEdit";
 import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 import { ToDoStoryProviders } from "./ToDoStoryProviders";
@@ -181,16 +182,11 @@ export const DeleteBackdropDoesNotDismiss: Story = {
 
 export const PendingDeleteCannotDismiss: Story = {
   play: async ({ canvasElement }) => {
-    let finish!: (response: Response) => void;
-    api.respond(
-      "DELETE",
-      "/tasks/" + storyTask.id,
-      () =>
-        new Promise<Response>((resolve) => {
-          finish = resolve;
-        }),
-    );
+    const pendingDelete = deferredResponse();
+    api.respond("DELETE", "/tasks/" + storyTask.id, () => pendingDelete.promise);
     const { body, confirmation } = await openDeleteConfirmation(canvasElement);
+    toast.dismiss();
+    await waitFor(() => expect(body.queryAllByText("Task deleted")).toHaveLength(0));
     await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }));
     await waitFor(() =>
       expect(within(confirmation).getByRole("button", { name: "Delete" })).toBeDisabled(),
@@ -202,15 +198,12 @@ export const PendingDeleteCannotDismiss: Story = {
     );
     await userEvent.click(backdrop!);
     await waitFor(() => expect(confirmation).toBeVisible());
-    const previousDeletedToastCount = body.queryAllByText("Task deleted").length;
-    finish(new Response(null, { status: 204 }));
+    pendingDelete.resolve(new Response(null, { status: 204 }));
     await waitFor(() => expect(confirmation).not.toBeInTheDocument());
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
     );
-    await waitFor(() =>
-      expect(body.getAllByText("Task deleted").length).toBeGreaterThan(previousDeletedToastCount),
-    );
+    await waitFor(() => expect(body.getByText("Task deleted")).toBeVisible());
   },
 };
 
@@ -219,15 +212,9 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
     const body = await openLoadedEditor(canvasElement);
     const title = await editTitle(body, "Unsaved draft");
     const refreshed = { ...storyTask, title: "Changed on server", version: 2 };
-    let finishRead!: (response: Response) => void;
-    api.respond(
-      "GET",
-      "/tasks/" + storyTask.id,
-      () =>
-        new Promise<Response>((resolve) => {
-          finishRead = resolve;
-        }),
-    );
+    const previousReadCount = api.requests.filter((request) => request.method === "GET").length;
+    const pendingRead = deferredResponse();
+    api.respond("GET", "/tasks/" + storyTask.id, () => pendingRead.promise);
     api.respond("POST", "/task-categories", () =>
       Response.json({ id: "new", label: "New", isDefault: false }),
     );
@@ -235,11 +222,15 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
     const dialog = within(await body.findByRole("dialog", { name: "New category" }));
     await userEvent.type(dialog.getByRole("textbox", { name: "Name" }), "New");
     await userEvent.click(dialog.getByRole("button", { name: "Create category" }));
-    await waitFor(() => expect(typeof finishRead).toBe("function"));
+    await waitFor(() =>
+      expect(api.requests.filter((request) => request.method === "GET").length).toBeGreaterThan(
+        previousReadCount,
+      ),
+    );
     await expect(title).toBeInTheDocument();
     await expect(title).toHaveValue("Unsaved draft");
     await expect(api.requests.some((request) => request.method === "PATCH")).toBe(false);
-    finishRead(Response.json(refreshed));
+    pendingRead.resolve(Response.json(refreshed));
     api.respond("GET", "/tasks/" + storyTask.id, () => Response.json(refreshed));
     api.respond("PATCH", "/tasks/" + storyTask.id, () =>
       Response.json({ error: { code: "CONFLICT", message: "Conflict" } }, { status: 409 }),
@@ -258,21 +249,14 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
 
 export const PendingSaveCannotDismiss: Story = {
   play: async ({ canvasElement }) => {
-    let finish!: (response: Response) => void;
-    api.respond(
-      "PATCH",
-      "/tasks/" + storyTask.id,
-      () =>
-        new Promise<Response>((resolve) => {
-          finish = resolve;
-        }),
-    );
+    const pendingSave = deferredResponse();
+    api.respond("PATCH", "/tasks/" + storyTask.id, () => pendingSave.promise);
     const body = await submitEditor(canvasElement);
     await waitFor(() => expect(body.getByRole("button", { name: "Saving…" })).toBeDisabled());
     await userEvent.click(body.getByRole("button", { name: "Close" }));
     await userEvent.keyboard("{Escape}");
     await expect(body.getByRole("dialog", { name: "Edit task" })).toBeVisible();
-    finish(Response.json({ ...storyTask, version: 2 }));
+    pendingSave.resolve(Response.json({ ...storyTask, version: 2 }));
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
     );
@@ -289,19 +273,12 @@ async function openEditor(canvasElement: HTMLElement) {
 export const ReopenReadsLatestVersion: Story = {
   play: async ({ canvasElement }) => {
     const body = await cancelLoadedEditor(canvasElement);
-    let finish!: (response: Response) => void;
-    api.respond(
-      "GET",
-      "/tasks/" + storyTask.id,
-      () =>
-        new Promise<Response>((resolve) => {
-          finish = resolve;
-        }),
-    );
+    const pendingRead = deferredResponse();
+    api.respond("GET", "/tasks/" + storyTask.id, () => pendingRead.promise);
     await openEditor(canvasElement);
     await expect(await body.findByRole("status", { name: "Loading task details" })).toBeVisible();
     await expect(body.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
-    finish(Response.json({ ...storyTask, title: "Latest server title", version: 2 }));
+    pendingRead.resolve(Response.json({ ...storyTask, title: "Latest server title", version: 2 }));
     await expect(await body.findByRole("textbox", { name: "Title" })).toHaveValue(
       "Latest server title",
     );
@@ -349,4 +326,12 @@ async function cancelLoadedEditor(canvasElement: HTMLElement) {
     expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
   );
   return body;
+}
+
+function deferredResponse() {
+  let resolve!: (response: Response) => void;
+  const promise = new Promise<Response>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
 }
