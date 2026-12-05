@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { storybookUrl } from "../../fixtures/shared/storybook-url";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -8,7 +9,7 @@ for (const story of [
   "to-do-add-task--server-field-error",
 ]) {
   test(`Add task: ${story}`, async ({ page }) => {
-    await page.goto(`http://127.0.0.1:6106/iframe.html?id=${story}&viewMode=story`);
+    await page.goto(`${storybookUrl}/iframe.html?id=${story}&viewMode=story`);
     await page.locator("#storybook-root").waitFor();
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);

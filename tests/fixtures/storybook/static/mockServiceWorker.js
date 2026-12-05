@@ -51,114 +51,76 @@ addEventListener('activate', function (event) {
 
 addEventListener('message', function (event) {
   const clientId = Reflect.get(event.source || {}, 'id')
-
-  if (!clientId || !self.clients) {
-    return
-  }
+  if (!clientId || !self.clients) return
 
   const lifecycleMessage = event.data === 'CLIENT_CLOSE' || event.data === 'MOCK_ACTIVATE'
   const previousLifecycle = clientLifecyclePromise
-  const task = (async () => {
-      if (lifecycleMessage) await previousLifecycle
-      // Never mutate the active clients before they are restored,
-      // otherwise storing them would persist an incomplete set.
-      await activeClientIdsRestorePromise
+  if (event.data === 'CLIENT_CLOSE') {
+    const lifecycleTask = deactivateClient(clientId, previousLifecycle)
+    clientLifecyclePromise = lifecycleTask.catch(() => {})
+    event.waitUntil(lifecycleTask.then(() => finishClosingClient(clientId)))
+    return
+  }
 
-      if (event.data === 'CLIENT_CLOSE') {
-        await workerActivationPromise
-        const allClients = await self.clients.matchAll({
-          type: 'window',
-        })
-
-        activeClientIds.delete(clientId)
-        await storeActiveClientIds()
-
-        // Await any pending requests from the closing client.
-        // This makes sure that those requests are handled and not passthrough.
-        const pending = pendingRequests.get(clientId)
-        if (pending != null && pending.size > 0) {
-          await Promise.allSettled(pending)
-        }
-        pendingRequests.delete(clientId)
-
-        const remainingClients = allClients.filter((client) => {
-          return client.id !== clientId
-        })
-
-        // Unregister itself when there are no more clients
-        if (remainingClients.length === 0) {
-          await clearStoredActiveClientIds()
-          await self.registration.unregister()
-        }
-
-        const client = await self.clients.get(clientId)
-
-        if (client != null) {
-          notifyClient(client, {
-            type: 'CLIENT_CLOSED',
-          })
-        }
-
-        return
-      }
-
-      /**
-       * @note Check for the client AFTER handling "CLIENT_CLOSE".
-       * This prevents early return on "!client" in case the page has reloaded
-       * and disassociated itself from the worker. This ensures self-unregistration
-       * still fires for those pages.
-       */
-      const client = await self.clients.get(clientId)
-
-      if (!client) {
-        return
-      }
-
-      switch (event.data) {
-        case 'KEEPALIVE_REQUEST': {
-          // Retry a failed store on the next keepalive so the storage
-          // catches up with the in-memory state before the worker restarts.
-          if (isStoredActiveClientIdsOutdated) {
-            await storeActiveClientIds()
-          }
-
-          notifyClient(client, {
-            type: 'KEEPALIVE_RESPONSE',
-          })
-          break
-        }
-
-        case 'INTEGRITY_CHECK_REQUEST': {
-          notifyClient(client, {
-            type: 'INTEGRITY_CHECK_RESPONSE',
-            payload: {
-              packageVersion: PACKAGE_VERSION,
-              checksum: INTEGRITY_CHECKSUM,
-            },
-          })
-          break
-        }
-
-        case 'MOCK_ACTIVATE': {
-          activeClientIds.add(clientId)
-          await storeActiveClientIds()
-
-          notifyClient(client, {
-            type: 'MOCKING_ENABLED',
-            payload: {
-              client: {
-                id: client.id,
-                frameType: client.frameType,
-              },
-            },
-          })
-          break
-        }
-      }
-    })()
+  const task = processClientMessage(event.data, clientId, lifecycleMessage && previousLifecycle)
   if (lifecycleMessage) clientLifecyclePromise = task.catch(() => {})
   event.waitUntil(task)
 })
+
+async function processClientMessage(message, clientId, previousLifecycle) {
+  if (previousLifecycle) await previousLifecycle
+  // Never mutate the active clients before they are restored.
+  await activeClientIdsRestorePromise
+
+  // A closing page may already be gone; only other messages need a live client.
+  const client = await self.clients.get(clientId)
+  if (!client) return
+
+  switch (message) {
+    case 'KEEPALIVE_REQUEST':
+      if (isStoredActiveClientIdsOutdated) await storeActiveClientIds()
+      notifyClient(client, { type: 'KEEPALIVE_RESPONSE' })
+      break
+    case 'INTEGRITY_CHECK_REQUEST':
+      notifyClient(client, {
+        type: 'INTEGRITY_CHECK_RESPONSE',
+        payload: { packageVersion: PACKAGE_VERSION, checksum: INTEGRITY_CHECKSUM },
+      })
+      break
+    case 'MOCK_ACTIVATE':
+      activeClientIds.add(clientId)
+      await storeActiveClientIds()
+      notifyClient(client, {
+        type: 'MOCKING_ENABLED',
+        payload: { client: { id: client.id, frameType: client.frameType } },
+      })
+      break
+  }
+}
+
+async function deactivateClient(clientId, previousLifecycle) {
+  await previousLifecycle
+  await activeClientIdsRestorePromise
+  await workerActivationPromise
+  activeClientIds.delete(clientId)
+  await storeActiveClientIds()
+}
+
+async function finishClosingClient(clientId) {
+  // A loading story can intentionally leave a request unresolved. The client
+  // is gone, so its requests must not delay a new client's activation.
+  pendingRequests.delete(clientId)
+
+  await clientLifecyclePromise
+  const allClients = await self.clients.matchAll({ type: 'window' })
+  if (activeClientIds.size === 0 && allClients.every((client) => client.id === clientId)) {
+    await clearStoredActiveClientIds()
+    await self.registration.unregister()
+  }
+
+  const client = await self.clients.get(clientId)
+  if (client != null) notifyClient(client, { type: 'CLIENT_CLOSED' })
+}
 
 addEventListener('fetch', function (event) {
   // Opening the DevTools triggers the "only-if-cached" request
@@ -274,90 +236,76 @@ async function handleRequest(event) {
   const requestId = crypto.randomUUID()
   const client = await resolveMainClient(event)
   const requestCloneForEvents = event.request.clone()
-
   const responsePromise = getResponse(event, client, requestId)
-
-  if (client != null) {
-    let pending = pendingRequests.get(client.id)
-
-    if (pending == null) {
-      pendingRequests.set(client.id, (pending = new Set()))
-    }
-
-    pending.add(responsePromise)
-    responsePromise
-      .finally(() => pending.delete(responsePromise))
-      .catch(() => {})
-  }
+  if (client != null) trackPendingRequest(client.id, responsePromise)
 
   let response
-
   try {
     response = await responsePromise
   } catch (error) {
-    // The request has settled without a response (e.g. a passthrough
-    // request failed with a network error). Notify the client so it
-    // can release the resources associated with this request.
-    if (client && activeClientIds.has(client.id)) {
-      notifyClient(client, {
-        type: 'REQUEST_ERROR',
-        payload: {
-          request: {
-            id: requestId,
-          },
-          error: serializeError(error),
-        },
-      })
-    }
-
+    notifyRequestError(client, requestId, error)
     throw error
   }
 
-  // Send back the response clone for the "response:*" life-cycle events.
-  // Ensure MSW is active and ready to handle the message, otherwise
-  // this message will pend indefinitely.
   if (client && activeClientIds.has(client.id)) {
-    const serializedRequest = await serializeRequest(requestCloneForEvents)
+    await notifyRequestResponse(client, requestId, requestCloneForEvents, response)
+  }
+  return response
+}
 
-    // Omit the body of server-sent event stream responses.
-    // Cloning such responses would prevent client-side stream cancelations
-    // from reaching the original stream (a teed stream only cancels its
-    // source once both of its branches cancel) and would buffer the
-    // entire stream into the unconsumed clone indefinitely.
-    const isEventStreamResponse = response.headers
-      .get('content-type')
-      ?.toLowerCase()
-      .startsWith('text/event-stream')
+function trackPendingRequest(clientId, responsePromise) {
+  let pending = pendingRequests.get(clientId)
+  if (pending == null) {
+    pending = new Set()
+    pendingRequests.set(clientId, pending)
+  }
+  pending.add(responsePromise)
+  responsePromise
+    .finally(() => pending.delete(responsePromise))
+    .catch(() => {})
+}
 
-    // Clone the response so both the client and the library could consume it.
-    const responseClone = isEventStreamResponse ? null : response.clone()
+function notifyRequestError(client, requestId, error) {
+  if (!client || !activeClientIds.has(client.id)) return
+  notifyClient(client, {
+    type: 'REQUEST_ERROR',
+    payload: {
+      request: { id: requestId },
+      error: serializeError(error),
+    },
+  })
+}
 
-    notifyClient(
-      client,
-      {
-        type: 'RESPONSE',
-        payload: {
-          isMockedResponse: IS_MOCKED_RESPONSE in response,
-          request: {
-            id: requestId,
-            ...serializedRequest,
-          },
-          response: {
-            type: response.type,
-            status: response.status,
-            statusText: response.statusText,
-            headers: Object.fromEntries(response.headers.entries()),
-            body: responseClone ? responseClone.body : null,
-          },
+async function notifyRequestResponse(client, requestId, request, response) {
+  const serializedRequest = await serializeRequest(request)
+  // Do not clone event streams: an unconsumed clone buffers the stream and
+  // prevents cancellation from reaching its source.
+  const isEventStreamResponse = response.headers
+    .get('content-type')
+    ?.toLowerCase()
+    .startsWith('text/event-stream')
+  const responseClone = isEventStreamResponse ? null : response.clone()
+
+  notifyClient(
+    client,
+    {
+      type: 'RESPONSE',
+      payload: {
+        isMockedResponse: IS_MOCKED_RESPONSE in response,
+        request: { id: requestId, ...serializedRequest },
+        response: {
+          type: response.type,
+          status: response.status,
+          statusText: response.statusText,
+          headers: Object.fromEntries(response.headers.entries()),
+          body: responseClone ? responseClone.body : null,
         },
       },
-      responseClone && responseClone.body
-        ? [serializedRequest.body, responseClone.body]
-        : [],
-    )
-  }
-
-  return response
+    },
+    responseClone && responseClone.body
+      ? [serializedRequest.body, responseClone.body]
+      : [],
+  )
 }
 
 /**
