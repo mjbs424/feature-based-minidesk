@@ -171,7 +171,7 @@ export const DeleteBackdropDoesNotDismiss: Story = {
       "[data-slot=alert-dialog-overlay]",
     );
     await userEvent.click(backdrop!);
-    await expect(confirmation).toBeVisible();
+    await waitFor(() => expect(confirmation).toBeVisible());
     await expect(
       canvasElement.ownerDocument.querySelector("[data-slot=sheet-content]"),
     ).toBeInTheDocument();
