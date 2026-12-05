@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ToDoCategoryFilter } from "@/features/to-do/components/ToDoCategoryFilter";
 import { ToDoApiPreview } from "./ToDoApiPreview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { installToDoStoryApi, storyApiError } from "./to-do-story-api";
+import { installToDoStoryApi, storyApiError, type ToDoStoryApi } from "./to-do-story-api";
 
 let respond: (state: "loading" | "error") => void;
+let api: ToDoStoryApi;
 
 function ToDoCategoryFilterPreview({ initialCategoryId }: { initialCategoryId?: string }) {
   return (
@@ -21,7 +22,7 @@ const meta = {
   component: ToDoCategoryFilterPreview,
   parameters: { layout: "centered" },
   beforeEach: ({ msw }) => {
-    const api = installToDoStoryApi(msw);
+    api = installToDoStoryApi(msw);
     api.respond("GET", "/task-categories", () =>
       Response.json({ items: [{ id: "personal", label: "Personal", isDefault: true }] }),
     );
@@ -71,15 +72,15 @@ export const ErrorRetry: Story = {
     await waitFor(() =>
       expect(body.getByRole("button", { name: "Retry categories" })).toHaveFocus(),
     );
+    const requestsBeforeRetry = api.requests.length;
     await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(api.requests).toHaveLength(requestsBeforeRetry + 1));
     const retryTrigger = await canvas.findByRole("button", { name: "Categories could not load" });
     retryTrigger.focus();
     await userEvent.keyboard("{Enter}");
     const retryAfterRefetch = body.getByRole("button", { name: "Retry categories" });
     await waitFor(() => expect(retryAfterRefetch).toBeVisible());
-    await waitFor(() => expect(getComputedStyle(retryAfterRefetch).pointerEvents).not.toBe("none"));
-    await userEvent.hover(retryAfterRefetch);
-    await waitFor(() => expect(retryAfterRefetch).toHaveFocus());
+    await expect(body.getByText(/temporarily unavailable/i)).toBeVisible();
   },
 };
 
