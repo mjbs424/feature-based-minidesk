@@ -5,6 +5,13 @@ import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 import { ToDoStoryProviders } from "./ToDoStoryProviders";
 import { installToDoStoryApi } from "./to-do-story-api";
 
+const upcomingTask = {
+  ...storyTask,
+  id: "upcoming-story-task",
+  title: "Plan next week",
+  dueDate: "2099-12-31",
+};
+
 const meta = {
   title: "To-do/Page",
   component: ToDoPage,
@@ -20,21 +27,10 @@ const meta = {
     api.respond("GET", "/tasks/summary", () =>
       Response.json({ today: 1, upcoming: 1, completed: 0, total: 2 }),
     );
+    api.respond("GET", `/tasks/${upcomingTask.id}`, () => Response.json(upcomingTask));
     api.respond("GET", "/tasks", (request) => {
       const view = new URL(request.url).searchParams.get("view");
-      const items =
-        view === "today"
-          ? [storyTask]
-          : view === "upcoming"
-            ? [
-                {
-                  ...storyTask,
-                  id: "upcoming-story-task",
-                  title: "Plan next week",
-                  dueDate: "2099-12-31",
-                },
-              ]
-            : [];
+      const items = view === "today" ? [storyTask] : view === "upcoming" ? [upcomingTask] : [];
       return Response.json({ items, nextCursor: null });
     });
   },

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { storybookUrl } from "../../fixtures/shared/storybook-url";
+import { isVisualStorySelected } from "../../fixtures/shared/visual-stories";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -8,6 +9,7 @@ for (const story of [
   "to-do-add-task--empty-title-validation",
   "to-do-add-task--server-field-error",
 ]) {
+  if (!isVisualStorySelected(story)) continue;
   test(`Add task: ${story}`, async ({ page }) => {
     await page.goto(`${storybookUrl}/iframe.html?id=${story}&viewMode=story`);
     await page.locator("#storybook-root").waitFor();

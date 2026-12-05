@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { ToDoAdd } from "@/features/to-do/components/ToDoAdd";
 import { ToDoStoryProviders } from "./ToDoStoryProviders";
@@ -101,6 +102,12 @@ export const EmptyTitleValidation: Story = {
 
 export const Created: Story = {
   play: async ({ canvasElement }) => {
+    toast.dismiss();
+    await waitFor(() =>
+      expect(within(canvasElement.ownerDocument.body).queryAllByText("Task created")).toHaveLength(
+        0,
+      ),
+    );
     const { body, dialog } = await openAdd(canvasElement);
     await userEvent.type(
       dialog.getByRole("textbox", { name: "Title" }),

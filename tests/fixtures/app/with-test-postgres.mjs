@@ -78,8 +78,8 @@ try {
     child.on("exit", (code) => done(code ?? 1));
     child.on("error", () => done(1));
   });
-  await stop();
   process.exitCode = requestedSignal ? (requestedSignal === "SIGINT" ? 130 : 143) : exitCode;
+  await stop();
 } catch (error) {
   console.error(error);
   try {

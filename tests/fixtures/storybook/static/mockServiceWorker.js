@@ -171,6 +171,8 @@ async function restoreActiveClientIds() {
 
   const windowClients = await self.clients.matchAll({
     type: 'window',
+    // A replacement worker may read this cache before it controls open previews.
+    includeUncontrolled: true,
   })
   const windowClientIds = new Set(windowClients.map((client) => client.id))
 

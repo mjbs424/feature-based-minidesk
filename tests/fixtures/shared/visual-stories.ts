@@ -4,10 +4,24 @@ import { storybookUrl } from "./storybook-url";
 type StoryEntry = { id: string; title: string; name: string; type: string };
 const selectedStoryIds = process.env.MINIDESK_VISUAL_STORY_IDS?.split(",");
 
+export function isVisualStorySelected(id: string) {
+  return !selectedStoryIds || selectedStoryIds.includes(id);
+}
+
 export function compareDocumentedStories(
   prefixes: readonly string[],
   excludedIds: readonly string[] = [],
 ) {
+  if (
+    selectedStoryIds &&
+    !selectedStoryIds.some(
+      (id) =>
+        prefixes.some((prefix) => id.startsWith(prefix)) &&
+        !excludedIds.some((excludedId) => id.startsWith(excludedId)),
+    )
+  ) {
+    return;
+  }
   test("documented components match reviewed visual baselines", async ({
     browser,
     request,
@@ -20,7 +34,7 @@ export function compareDocumentedStories(
       if (
         entry.type === "story" &&
         prefixes.some((prefix) => entry.id.startsWith(prefix)) &&
-        (!selectedStoryIds || selectedStoryIds.includes(entry.id)) &&
+        isVisualStorySelected(entry.id) &&
         !excludedIds.some((id) => entry.id.startsWith(id)) &&
         !storiesById.has(entry.id)
       ) {
