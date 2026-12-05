@@ -71,6 +71,11 @@ export const ErrorRetry: Story = {
       expect(body.getByRole("button", { name: "Retry categories" })).toHaveFocus(),
     );
     await userEvent.keyboard("{Enter}");
+    const retryTrigger = await canvas.findByRole("button", { name: "Categories could not load" });
+    retryTrigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const retryAfterRefetch = body.getByRole("button", { name: "Retry categories" });
+    await waitFor(() => expect(retryAfterRefetch).toBeVisible());
   },
 };
 

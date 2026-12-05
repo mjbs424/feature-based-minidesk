@@ -202,10 +202,14 @@ export const PendingDeleteCannotDismiss: Story = {
     );
     await userEvent.click(backdrop!);
     await expect(confirmation).toBeVisible();
+    const previousDeletedToastCount = body.queryAllByText("Task deleted").length;
     finish(new Response(null, { status: 204 }));
     await waitFor(() => expect(confirmation).not.toBeInTheDocument());
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Edit task" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(body.getAllByText("Task deleted").length).toBeGreaterThan(previousDeletedToastCount),
     );
   },
 };
