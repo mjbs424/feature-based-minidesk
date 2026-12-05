@@ -28,7 +28,7 @@ fi
 semgrep scan --config .semgrep/rules.yml --metrics off --disable-version-check --error src .github/scripts
 
 echo "Checking current changes with Fallow..."
-pnpm run test:to-do
+pnpm run test:coverage
 fallow audit --base HEAD --gate all
 
 if ! git diff --quiet -- package.json pnpm-lock.yaml pnpm-workspace.yaml .github/audit-exceptions.json; then

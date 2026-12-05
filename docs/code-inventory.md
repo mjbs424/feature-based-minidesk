@@ -33,7 +33,7 @@ For UI selection rules see [UI development](ui.md); for ownership boundaries see
 | `Dialog` and `AlertDialog` compositions                        | Category creation and destructive confirmation.                                  | [dialog.tsx](../src/shared/ui/dialog.tsx), [alert-dialog.tsx](../src/shared/ui/alert-dialog.tsx)     |
 | `Toaster`                                                      | Shared Sonner toast surface styled with semantic theme tokens.                   | [sonner.tsx](../src/shared/ui/sonner.tsx)                                                            |
 
-Each listed shared control has an adjacent `*.stories.tsx` file. Form fields use
+Each listed shared control has a `*.stories.tsx` file under `tests/stories/shared/ui/`. Form fields use
 shadcn's Field pattern and Base UI primitives.
 
 ## Shared compositions (`src/shared/components`)
@@ -46,8 +46,8 @@ shadcn's Field pattern and Base UI primitives.
 | `ConfirmDialog` | Reusable confirmation dialog with caller-owned content and action.                         | [ConfirmDialog.tsx](../src/shared/components/ConfirmDialog.tsx) |
 | `ErrorMessage`  | Shared inline, page, or panel request error with optional retry action and custom classes. | [ErrorMessage.tsx](../src/shared/components/ErrorMessage.tsx)   |
 
-The [PageCard](../src/shared/components/PageCard.stories.tsx) and
-[PageHeader](../src/shared/components/PageHeader.stories.tsx) stories show
+The [PageCard](../tests/stories/shared/components/PageCard.stories.tsx) and
+[PageHeader](../tests/stories/shared/components/PageHeader.stories.tsx) stories show
 responsive and theme examples.
 
 ## App composition and theme (`src/app`)
@@ -62,7 +62,7 @@ responsive and theme examples.
 | `router`                                                                    | TanStack Router instance built from the generated route tree.                         | [router.tsx](../src/app/router.tsx)      |
 | `queryClient` and bootstrap                                                 | One Query client, providers, and React mount.                                         | [main.tsx](../src/app/main.tsx)          |
 
-The [shell stories](../src/app/AppShell.stories.tsx) show desktop/mobile and
+The [shell stories](../tests/stories/app/AppShell.stories.tsx) show desktop/mobile and
 light/dark examples. [index.html](../index.html) loads the short theme script
 before React renders.
 
@@ -94,8 +94,8 @@ The To-do [implementation plan](../specs/001-to-do/plan.md) describes compositio
 | [Data hooks](../src/features/to-do/services/to-do.hooks.ts), [service](../src/features/to-do/services/to-do.service.ts), [paths](../src/features/to-do/services/to-do.endpoints.ts)                   | Queries, mappings, mutations and requests.                     |
 | [Date helpers](../src/features/to-do/utils/to-do-date.ts), [error text](../src/features/to-do/utils/to-do-error-text.ts), [toast adapter](../src/features/to-do/utils/to-do-toast.ts)                 | UTC display/date and feature notification messages.            |
 
-Feature stories are in [stories](../src/features/to-do/stories/), with
-[fixtures](../src/features/to-do/stories/fixtures/to-do-story-fixtures.ts) isolated
+Feature stories are in [stories](../tests/stories/to-do/), with
+[fixtures](../tests/fixtures/to-do/to-do-story-fixtures.ts) isolated
 from production data. Global client middleware lives in
 [shared API](../src/shared/api/api-client.ts).
 
