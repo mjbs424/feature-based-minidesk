@@ -13,7 +13,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-64 p-4">
+      <div className="flex h-32 w-64 items-center gap-4 p-4">
         <p>Before</p>
         <Story />
         <p>After</p>

@@ -1,19 +1,26 @@
 import { http } from "msw";
 import type { MswApi } from "msw-storybook-addon/types";
-import { API_BASE_URL } from "@/shared/api/api-config";
+import { API_BASE_PATH } from "@/shared/api/api-config";
 import type { Task, TaskPatch } from "@/shared/api/generated/types.gen";
 import { storyCategories, storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
 export function installToDoStoryApi(msw: MswApi) {
-  const apiBasePath = new URL(API_BASE_URL, "http://storybook.local").pathname;
+  const apiBasePath = API_BASE_PATH;
   const apiBasePattern = apiBasePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const requests: Request[] = [];
   const routes = new Map<string, Handler>();
   let task = structuredClone(storyTask);
+  let categories = structuredClone(storyCategories);
 
-  routes.set("GET /task-categories", () => Response.json({ items: storyCategories }));
+  routes.set("GET /task-categories", () => Response.json({ items: categories }));
+  routes.set("POST /task-categories", async (request) => {
+    const { label } = (await request.json()) as { label: string };
+    const category = { id: `story-category-${categories.length}`, label, isDefault: false };
+    categories = [...categories, category];
+    return Response.json(category, { status: 201 });
+  });
   routes.set("GET /tasks", () => Response.json({ items: [task], nextCursor: null }));
   routes.set("GET /tasks/summary", () =>
     Response.json({ today: 2, upcoming: 3, completed: 3, total: 8 }),

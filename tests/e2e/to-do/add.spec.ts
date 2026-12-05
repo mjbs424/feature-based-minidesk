@@ -14,7 +14,7 @@ async function addTask(page: import("@playwright/test").Page, title: string) {
 }
 
 test("a created task remains visible after refresh", async ({ page }, testInfo) => {
-  const title = `E2E task ${testInfo.project.name}`;
+  const title = `E2E task ${testInfo.project.name} retry ${testInfo.retry}`;
   await addTask(page, title);
   await page.reload();
   await page.getByRole("button", { name: "All", exact: true }).click();

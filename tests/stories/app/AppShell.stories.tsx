@@ -16,9 +16,10 @@ import { RealUserMonitoringPage } from "@/features/real-user-monitoring/RealUser
 import { ToDoPage } from "@/features/to-do/ToDoPage.tsx";
 import { AppShellContent } from "@/app/AppShell.tsx";
 import { StoryThemeContext } from "@/app/theme.ts";
-import { API_BASE_URL } from "@/shared/api/api-config";
+import { API_BASE_PATH, API_BASE_URL } from "@/shared/api/api-config";
 
 function installShellStoryApi(msw: MswApi) {
+  const apiBasePattern = API_BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   msw.use(
     http.get(`${API_BASE_URL}/tasks/summary`, () =>
       HttpResponse.json({ today: 0, upcoming: 0, completed: 0, total: 0 }),
@@ -27,6 +28,9 @@ function installShellStoryApi(msw: MswApi) {
       HttpResponse.json({ items: [{ id: "default", label: "Personal", isDefault: true }] }),
     ),
     http.get(`${API_BASE_URL}/tasks`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    http.all(new RegExp(`${apiBasePattern}(?:/|$)`), () =>
+      HttpResponse.json({ error: "Unmocked API request in App Shell story" }, { status: 501 }),
+    ),
   );
 }
 

@@ -41,6 +41,7 @@ const database = new EmbeddedPostgres({
 
 let child;
 let stopped = false;
+let requestedSignal;
 async function stop() {
   if (stopped) return;
   stopped = true;
@@ -67,12 +68,18 @@ try {
       stdio: "inherit",
     },
   );
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => {
+      requestedSignal = signal;
+      if (child && child.exitCode === null) child.kill(signal);
+    });
+  }
   const exitCode = await new Promise((done) => {
     child.on("exit", (code) => done(code ?? 1));
     child.on("error", () => done(1));
   });
   await stop();
-  process.exitCode = exitCode;
+  process.exitCode = requestedSignal ? (requestedSignal === "SIGINT" ? 130 : 143) : exitCode;
 } catch (error) {
   console.error(error);
   try {

@@ -179,22 +179,21 @@ export const ServiceUnavailable: Story = {
 export const PendingCreateCannotDismiss: Story = {
   play: async ({ canvasElement }) => {
     let finish!: (response: Response) => void;
-    api.respond(
-      "POST",
-      "/tasks",
-      () =>
-        new Promise<Response>((resolve) => {
-          finish = resolve;
-        }),
-    );
+    const deferredResponse = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+    api.respond("POST", "/tasks", () => deferredResponse);
     const { body, dialog } = await openAdd(canvasElement);
-    await userEvent.type(await dialog.findByRole("textbox", { name: "Title" }), "New task");
-    await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
-    await waitFor(() => expect(dialog.getByRole("button", { name: "Adding…" })).toBeDisabled());
-    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
-    await userEvent.keyboard("{Escape}");
-    await expect(body.getByRole("dialog", { name: "Add task" })).toBeVisible();
-    finish(Response.json(storyTask));
+    try {
+      await userEvent.type(await dialog.findByRole("textbox", { name: "Title" }), "New task");
+      await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
+      await waitFor(() => expect(dialog.getByRole("button", { name: "Adding…" })).toBeDisabled());
+      await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+      await userEvent.keyboard("{Escape}");
+      await expect(body.getByRole("dialog", { name: "Add task" })).toBeVisible();
+    } finally {
+      finish(Response.json(storyTask));
+    }
     await waitFor(() =>
       expect(body.queryByRole("dialog", { name: "Add task" })).not.toBeInTheDocument(),
     );

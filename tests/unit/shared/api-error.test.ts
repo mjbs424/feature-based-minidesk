@@ -24,6 +24,7 @@ describe("API error normalization", () => {
       status: 422,
       fields: { title: "Required" },
     });
+    expect(error.fields).toEqual({ title: "Required" });
     expect(hasFieldErrors(error)).toBe(true);
   });
 

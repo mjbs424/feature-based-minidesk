@@ -18,6 +18,9 @@ const preview = {
   },
   initialGlobals: { theme: "light" },
   loaders: [mswLoader()],
+  afterEach(context) {
+    document.body.dataset.storybookPlayComplete = context.id;
+  },
   decorators: [
     (Story, context) => {
       const [, updateGlobals] = useGlobals();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { testDatabaseUrl } from "../../fixtures/app/e2e-setup";
+import { testDatabaseUrl } from "../../fixtures/app/test-database-url.mjs";
 
 const original = process.env.DATABASE_URL;
 afterEach(() => {
@@ -15,6 +15,9 @@ describe("E2E database safety boundary", () => {
 
   it("refuses public hosts and non-test database names", () => {
     process.env.DATABASE_URL = "postgres://user:pass@public.example/minidesk_test";
+    expect(testDatabaseUrl).toThrow("local database named minidesk_test");
+    process.env.DATABASE_URL =
+      "postgres://user:pass@127.0.0.1:5432/minidesk_test?host=remote.example";
     expect(testDatabaseUrl).toThrow("local database named minidesk_test");
     process.env.DATABASE_URL = "postgres://user:pass@127.0.0.1:5432/production";
     expect(testDatabaseUrl).toThrow("local database named minidesk_test");
