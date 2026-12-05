@@ -231,6 +231,11 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
     await expect(title).toHaveValue("Unsaved draft");
     await expect(api.requests.some((request) => request.method === "PATCH")).toBe(false);
     pendingRead.resolve(Response.json(refreshed));
+    await waitFor(() =>
+      expect(body.queryByRole("dialog", { name: "New category" })).not.toBeInTheDocument(),
+    );
+    toast.dismiss();
+    await waitFor(() => expect(body.queryByText("Category created")).not.toBeInTheDocument());
     api.respond("GET", "/tasks/" + storyTask.id, () => Response.json(refreshed));
     api.respond("PATCH", "/tasks/" + storyTask.id, () =>
       Response.json({ error: { code: "CONFLICT", message: "Conflict" } }, { status: 409 }),

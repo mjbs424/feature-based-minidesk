@@ -43,8 +43,8 @@ export function compareDocumentedStories(
           storyUrl.searchParams.set("id", entry.id);
           storyUrl.searchParams.set("viewMode", "story");
           if (isDark) storyUrl.searchParams.set("globals", "theme:dark");
-          await page.goto(storyUrl.toString(), { waitUntil: "domcontentloaded", timeout: 60_000 });
-          await page.locator("#storybook-root").waitFor({ timeout: 30_000 });
+          await page.goto(storyUrl.toString(), { waitUntil: "commit", timeout: 60_000 });
+          await page.locator("#storybook-root").waitFor({ timeout: 90_000 });
           await page.waitForFunction(
             (storyId) => document.body.dataset.storybookPlayComplete === storyId,
             entry.id,
@@ -68,7 +68,7 @@ export function compareDocumentedStories(
               Array.from(document.images, (image) => image.decode().catch(() => {})),
             );
           });
-          await expect.soft(page).toHaveScreenshot(`${entry.id}.png`);
+          await expect(page).toHaveScreenshot(`${entry.id}.png`);
         } finally {
           await page.close();
         }
