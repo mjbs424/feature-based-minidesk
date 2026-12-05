@@ -18,7 +18,12 @@ export default defineConfig({
     screenshot: "only-on-failure",
     reducedMotion: "reduce",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], channel: process.env.PLAYWRIGHT_CHANNEL },
+    },
+  ],
   webServer: {
     command: "pnpm exec storybook dev --ci --no-open --exact-port -p 6106 -h 127.0.0.1",
     url: "http://127.0.0.1:6106/index.json",

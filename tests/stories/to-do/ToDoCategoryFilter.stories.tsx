@@ -54,6 +54,7 @@ export const ErrorRetry: Story = {
     await userEvent.hover(trigger);
     const body = within(canvasElement.ownerDocument.body);
     const retry = await body.findByRole("button", { name: "Retry categories" });
+    await waitFor(() => expect(getComputedStyle(retry).pointerEvents).not.toBe("none"));
     await userEvent.hover(retry);
     await expect(retry).toBeVisible();
     await userEvent.keyboard("{Escape}");
@@ -76,6 +77,9 @@ export const ErrorRetry: Story = {
     await userEvent.keyboard("{Enter}");
     const retryAfterRefetch = body.getByRole("button", { name: "Retry categories" });
     await waitFor(() => expect(retryAfterRefetch).toBeVisible());
+    await waitFor(() => expect(getComputedStyle(retryAfterRefetch).pointerEvents).not.toBe("none"));
+    await userEvent.hover(retryAfterRefetch);
+    await waitFor(() => expect(retryAfterRefetch).toHaveFocus());
   },
 };
 

@@ -196,12 +196,12 @@ export const PendingDeleteCannotDismiss: Story = {
       expect(within(confirmation).getByRole("button", { name: "Delete" })).toBeDisabled(),
     );
     await userEvent.keyboard("{Escape}");
-    await expect(confirmation).toBeVisible();
+    await waitFor(() => expect(confirmation).toBeVisible());
     const backdrop = canvasElement.ownerDocument.querySelector<HTMLElement>(
       "[data-slot=alert-dialog-overlay]",
     );
     await userEvent.click(backdrop!);
-    await expect(confirmation).toBeVisible();
+    await waitFor(() => expect(confirmation).toBeVisible());
     const previousDeletedToastCount = body.queryAllByText("Task deleted").length;
     finish(new Response(null, { status: 204 }));
     await waitFor(() => expect(confirmation).not.toBeInTheDocument());

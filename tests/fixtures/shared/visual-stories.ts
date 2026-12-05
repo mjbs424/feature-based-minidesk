@@ -44,6 +44,18 @@ export function compareDocumentedStories(
           (storyId) => document.body.dataset.storybookPlayComplete === storyId,
           entry.id,
         );
+        if (entry.id === "to-do-todocategoryfilter--error-retry") {
+          const retry = page.getByRole("button", { name: "Retry categories" });
+          if (!(await retry.isVisible())) {
+            await page.getByRole("button", { name: "Categories could not load" }).click();
+          }
+          await expect(retry).toBeVisible();
+          await retry.focus();
+        }
+        if (entry.id === "to-do-edit-task--pending-delete-cannot-dismiss") {
+          await expect(page.getByText("Task deleted")).toBeVisible();
+          await expect(page.getByRole("alertdialog")).toHaveCount(0);
+        }
         await page.evaluate(async () => {
           await document.fonts.ready;
           await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})));
