@@ -7,14 +7,14 @@ import { taskService } from "@/features/to-do/services/to-do.service";
 import { ApiError } from "@/shared/api/api-error";
 import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 
-// An unreachable host makes a missed MSW handler fail closed.
+// Relative API bases use an unreachable host; MSW rejects every unhandled request.
 const origin = new URL(API_BASE_URL, "http://minidesk.test.invalid").toString();
 const server = setupServer();
 const previous = client.getConfig();
 const apiUrl = (path: string) => `${client.getConfig().baseUrl!.replace(/\/+$/, "")}${path}`;
 
 beforeAll(() => {
-  server.listen();
+  server.listen({ onUnhandledFrame: "error" });
   client.setConfig({ baseUrl: origin, fetch: globalThis.fetch });
 });
 afterEach(() => server.resetHandlers());

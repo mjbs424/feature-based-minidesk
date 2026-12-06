@@ -6,9 +6,11 @@ import { ToDoStoryRouter } from "./ToDoStoryRouter";
 export function ToDoStoryProviders({
   children,
   initialSearch,
+  toastDuration,
 }: {
   children: ReactNode;
   initialSearch?: string;
+  toastDuration?: number;
 }) {
   const [queryClient] = useState(
     () =>
@@ -20,7 +22,7 @@ export function ToDoStoryProviders({
   return (
     <QueryClientProvider client={queryClient}>
       <ToDoStoryRouter initialSearch={initialSearch}>{children}</ToDoStoryRouter>
-      <Toaster theme="light" />
+      <Toaster theme="light" duration={toastDuration} />
     </QueryClientProvider>
   );
 }

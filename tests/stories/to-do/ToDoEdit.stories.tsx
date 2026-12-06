@@ -14,7 +14,7 @@ const meta = {
   args: { taskId: storyTask.id, onBeforeOpen: fn() },
   decorators: [
     (Story) => (
-      <ToDoStoryProviders>
+      <ToDoStoryProviders toastDuration={Infinity}>
         <Story />
       </ToDoStoryProviders>
     ),
@@ -212,7 +212,13 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
     const body = await openLoadedEditor(canvasElement);
     const title = await editTitle(body, "Unsaved draft");
     const refreshed = { ...storyTask, title: "Changed on server", version: 2 };
-    const previousReadCount = api.requests.filter((request) => request.method === "GET").length;
+    const taskReadCount = () =>
+      api.requests.filter(
+        (request) =>
+          request.method === "GET" &&
+          new URL(request.url).pathname.endsWith(`/tasks/${storyTask.id}`),
+      ).length;
+    const previousReadCount = taskReadCount();
     const pendingRead = deferredResponse();
     api.respond("GET", "/tasks/" + storyTask.id, () => pendingRead.promise);
     api.respond("POST", "/task-categories", () =>
@@ -222,11 +228,7 @@ export const PreserveDraftAfterCategoryAndConflict: Story = {
     const dialog = within(await body.findByRole("dialog", { name: "New category" }));
     await userEvent.type(dialog.getByRole("textbox", { name: "Name" }), "New");
     await userEvent.click(dialog.getByRole("button", { name: "Create category" }));
-    await waitFor(() =>
-      expect(api.requests.filter((request) => request.method === "GET").length).toBeGreaterThan(
-        previousReadCount,
-      ),
-    );
+    await waitFor(() => expect(taskReadCount()).toBeGreaterThan(previousReadCount));
     await expect(title).toBeInTheDocument();
     await expect(title).toHaveValue("Unsaved draft");
     await expect(api.requests.some((request) => request.method === "PATCH")).toBe(false);

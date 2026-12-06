@@ -57,7 +57,7 @@ const meta = {
   title: "To-do/Task upsert form",
   component: ToDoUpsertPreview,
   args: {},
-  parameters: { layout: "centered" },
+  parameters: { layout: "centered", docs: { story: { inline: false } } },
   beforeEach: ({ msw }) => {
     installToDoStoryApi(msw);
   },

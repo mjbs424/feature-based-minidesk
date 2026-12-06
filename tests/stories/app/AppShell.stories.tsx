@@ -16,11 +16,12 @@ import { RealUserMonitoringPage } from "@/features/real-user-monitoring/RealUser
 import { ToDoPage } from "@/features/to-do/ToDoPage.tsx";
 import { AppShellContent } from "@/app/AppShell.tsx";
 import { StoryThemeContext } from "@/app/theme.ts";
-import { API_BASE_PATH, API_BASE_URL } from "@/shared/api/api-config";
+import { API_BASE_URL } from "@/shared/api/api-config";
 
 function installShellStoryApi(msw: MswApi) {
   const apiBaseUrl = API_BASE_URL.replace(/\/+$/, "");
-  const apiBasePattern = API_BASE_PATH.replace(/\/+$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const resolvedApiBase = new URL(API_BASE_URL, location.origin).href.replace(/\/+$/, "");
+  const apiBasePattern = resolvedApiBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   msw.use(
     http.get(`${apiBaseUrl}/tasks/summary`, () =>
       HttpResponse.json({ today: 0, upcoming: 0, completed: 0, total: 0 }),
@@ -29,7 +30,7 @@ function installShellStoryApi(msw: MswApi) {
       HttpResponse.json({ items: [{ id: "default", label: "Personal", isDefault: true }] }),
     ),
     http.get(`${apiBaseUrl}/tasks`, () => HttpResponse.json({ items: [], nextCursor: null })),
-    http.all(new RegExp(`${apiBasePattern}(?:/|$)`), () =>
+    http.all(new RegExp(`^${apiBasePattern}/(?:tasks|task-categories)(?:/|$|\\?)`), () =>
       HttpResponse.json({ error: "Unmocked API request in App Shell story" }, { status: 501 }),
     ),
   );

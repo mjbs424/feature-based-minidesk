@@ -62,6 +62,9 @@ export function installToDoStoryApi(msw: MswApi) {
     setTask(value: Task) {
       task = value;
     },
+    getTask() {
+      return task;
+    },
   };
 }
 

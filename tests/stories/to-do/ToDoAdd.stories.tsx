@@ -173,6 +173,12 @@ export const ServiceUnavailable: Story = {
     api.respond("POST", "/tasks", () => storyApiError());
   },
   play: async ({ canvasElement }) => {
+    toast.dismiss();
+    await waitFor(() =>
+      expect(
+        within(canvasElement.ownerDocument.body).queryByText(/temporarily unavailable/i),
+      ).not.toBeInTheDocument(),
+    );
     const { body, dialog } = await openAdd(canvasElement);
     await userEvent.type(dialog.getByRole("textbox", { name: "Title" }), "Keep my draft");
     await userEvent.click(dialog.getByRole("button", { name: "Add task" }));

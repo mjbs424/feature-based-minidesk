@@ -30,7 +30,14 @@ const meta = {
     api.respond("GET", `/tasks/${upcomingTask.id}`, () => Response.json(upcomingTask));
     api.respond("GET", "/tasks", (request) => {
       const view = new URL(request.url).searchParams.get("view");
-      const items = view === "today" ? [storyTask] : view === "upcoming" ? [upcomingTask] : [];
+      const items =
+        view === "today"
+          ? [api.getTask()]
+          : view === "upcoming"
+            ? [upcomingTask]
+            : view === "all"
+              ? [api.getTask(), upcomingTask]
+              : [];
       return Response.json({ items, nextCursor: null });
     });
   },
