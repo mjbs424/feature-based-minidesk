@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { ToDoCompletionSummary } from "@/features/to-do/components/ToDoCompletionSummary";
 import { ToDoApiPreview } from "./ToDoApiPreview";
 import { installToDoStoryApi, storyApiError } from "./to-do-story-api";
+import { desktopLightGlobals, mobileDarkGlobals } from "../story-globals";
 
 let respond: (state: "loading" | "error") => void;
 
@@ -30,11 +32,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const DesktopLight: Story = {
-  globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
+  globals: desktopLightGlobals,
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText("3 of 8")).toBeVisible();
+  },
 };
 
 export const MobileDark: Story = {
-  globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
+  globals: mobileDarkGlobals,
+  play: DesktopLight.play,
 };
 
 export const Loading: Story = { beforeEach: () => respond("loading") };

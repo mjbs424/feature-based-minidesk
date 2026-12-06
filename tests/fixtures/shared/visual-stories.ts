@@ -15,9 +15,7 @@ export function compareDocumentedStories(
   if (
     selectedStoryIds &&
     !selectedStoryIds.some(
-      (id) =>
-        prefixes.some((prefix) => id.startsWith(prefix)) &&
-        !excludedIds.some((excludedId) => id.startsWith(excludedId)),
+      (id) => prefixes.some((prefix) => id.startsWith(prefix)) && !excludedIds.includes(id),
     )
   ) {
     return;
@@ -35,7 +33,7 @@ export function compareDocumentedStories(
         entry.type === "story" &&
         prefixes.some((prefix) => entry.id.startsWith(prefix)) &&
         isVisualStorySelected(entry.id) &&
-        !excludedIds.some((id) => entry.id.startsWith(id)) &&
+        !excludedIds.includes(entry.id) &&
         !storiesById.has(entry.id)
       ) {
         storiesById.set(entry.id, entry);
@@ -64,6 +62,10 @@ export function compareDocumentedStories(
             entry.id,
             { timeout: 15_000 },
           );
+          expect(await page.locator("body").getAttribute("data-storybook-play-error")).toBeNull();
+          expect(await page.locator("body").getAttribute("data-storybook-play-status")).toBe(
+            "success",
+          );
           if (entry.id === "to-do-todocategoryfilter--error-retry") {
             const retry = page.getByRole("button", { name: "Retry categories" });
             if (!(await retry.isVisible())) {
@@ -75,6 +77,10 @@ export function compareDocumentedStories(
           if (entry.id === "to-do-edit-task--pending-delete-cannot-dismiss") {
             await expect(page.getByText("Task deleted")).toBeVisible();
             await expect(page.getByRole("alertdialog")).toHaveCount(0);
+          }
+          if (entry.id === "to-do-add-task--service-unavailable") {
+            await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Keep my draft");
+            await expect(page.getByText(/temporarily unavailable/i)).toBeVisible();
           }
           await page.evaluate(async () => {
             await document.fonts.ready;

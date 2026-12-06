@@ -34,7 +34,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Confirmation: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Delete" }));
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Delete" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("alertdialog", {
       name: "Delete this task?",
     });

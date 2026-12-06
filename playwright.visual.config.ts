@@ -26,10 +26,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec storybook dev --ci --no-open --exact-port -p ${storybookPort} -h 127.0.0.1`,
+    command: `pnpm run storybook:build && pnpm exec vp preview --outDir storybook-static --host 127.0.0.1 --port ${storybookPort} --strictPort`,
     url: `${storybookUrl}/index.json`,
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 180_000,
     env: { CI: "1" },
   },
 });

@@ -80,6 +80,7 @@ export const CancelAndReopen: Story = {
 };
 export const Save: Story = {
   play: async ({ canvasElement }) => {
+    await clearEditToasts(canvasElement);
     const body = await openLoadedEditor(canvasElement);
     await editTitle(body, "Updated task title");
     await userEvent.click(body.getByRole("button", { name: "Save changes" }));
@@ -100,12 +101,21 @@ export const SaveFailure: Story = {
     api.respond("PATCH", "/tasks/" + storyTask.id, () => storyApiError());
   },
   play: async ({ canvasElement }) => {
+    await clearEditToasts(canvasElement);
     const body = await submitEditor(canvasElement);
     await waitFor(() => expect(body.getByText(/temporarily unavailable/i)).toBeVisible());
     await expect(body.getByRole("dialog", { name: "Edit task" })).toBeVisible();
     await waitFor(() => expect(body.getByRole("button", { name: "Save changes" })).toBeEnabled());
   },
 };
+
+async function clearEditToasts(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body);
+  toast.dismiss();
+  await waitFor(() =>
+    expect(body.queryByText(/Task updated|temporarily unavailable/i)).not.toBeInTheDocument(),
+  );
+}
 export const FieldFailure: Story = {
   beforeEach: () => {
     api.respond("PATCH", "/tasks/" + storyTask.id, () =>
@@ -132,7 +142,10 @@ export const FieldFailure: Story = {
 };
 export const Delete: Story = {
   play: async ({ canvasElement }) => {
-    const { body, confirmation } = await openDeleteConfirmation(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    toast.dismiss();
+    await waitFor(() => expect(body.queryByText("Task deleted")).not.toBeInTheDocument());
+    const { confirmation } = await openDeleteConfirmation(canvasElement);
     const sheet = canvasElement.ownerDocument.querySelector<HTMLElement>(
       "[data-slot=sheet-content]",
     );
@@ -271,7 +284,7 @@ export const PendingSaveCannotDismiss: Story = {
 };
 
 async function openEditor(canvasElement: HTMLElement) {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "Edit task" }));
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Edit task" }));
   const body = within(canvasElement.ownerDocument.body);
   await waitFor(() => expect(body.getByRole("dialog", { name: "Edit task" })).toBeVisible());
   return body;

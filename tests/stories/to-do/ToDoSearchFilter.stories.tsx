@@ -35,7 +35,7 @@ export const ClosedActiveSearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Close search; Search active: planning" }),
+      await canvas.findByRole("button", { name: "Close search; Search active: planning" }),
     );
     await expect(
       canvas.getByRole("button", { name: "Open search; Search active: planning" }),

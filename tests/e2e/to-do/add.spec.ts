@@ -9,16 +9,34 @@ async function addTask(page: import("@playwright/test").Page, title: string) {
   await expect(editor).toBeVisible();
   await editor.getByRole("textbox", { name: "Title" }).fill(title);
   await expect(editor.getByRole("combobox", { name: "Category" })).toBeVisible();
+  const createdResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/tasks"),
+  );
   await editor.getByRole("button", { name: "Add task" }).click();
-  await expect(editor).not.toBeVisible();
+  const response = await createdResponse;
+  const task = (await response.json()) as { id: string; version: number };
+  return { task, url: response.url() };
 }
 
 test("a created task remains visible after refresh", async ({ page }, testInfo) => {
-  const title = `E2E task ${testInfo.project.name} retry ${testInfo.retry}`;
-  await addTask(page, title);
-  await page.reload();
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  const title = `E2E task ${testInfo.project.name} ${crypto.randomUUID()}`;
+  let created: Awaited<ReturnType<typeof addTask>> | undefined;
+  try {
+    created = await addTask(page, title);
+    await expect(page.getByRole("dialog", { name: "Add task" })).not.toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+  } finally {
+    if (created) {
+      const response = await page.request.delete(
+        `${created.url.replace(/\/+$/, "")}/${encodeURIComponent(created.task.id)}`,
+        { headers: { "If-Match": `"${created.task.version}"` } },
+      );
+      expect(response.status()).toBe(204);
+    }
+  }
 });
 
 test("invalid input stays in the Add task sheet without creating a task", async ({ page }) => {

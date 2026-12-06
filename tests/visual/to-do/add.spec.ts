@@ -13,7 +13,12 @@ for (const story of [
   test(`Add task: ${story}`, async ({ page }) => {
     await page.goto(`${storybookUrl}/iframe.html?id=${story}&viewMode=story`);
     await page.locator("#storybook-root").waitFor();
-    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(
+      (storyId) => document.body.dataset.storybookPlayComplete === storyId,
+      story,
+    );
+    expect(await page.locator("body").getAttribute("data-storybook-play-error")).toBeNull();
+    expect(await page.locator("body").getAttribute("data-storybook-play-status")).toBe("success");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole("dialog", { name: "Add task" })).toBeVisible();
     if (story.endsWith("empty-title-validation")) {

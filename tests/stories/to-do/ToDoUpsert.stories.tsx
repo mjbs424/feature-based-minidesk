@@ -57,7 +57,7 @@ const meta = {
   title: "To-do/Task upsert form",
   component: ToDoUpsertPreview,
   args: {},
-  parameters: { layout: "centered", docs: { story: { inline: false } } },
+  parameters: { layout: "centered", docs: { story: { inline: false, iframeHeight: "800px" } } },
   beforeEach: ({ msw }) => {
     installToDoStoryApi(msw);
   },
@@ -67,7 +67,7 @@ type Story = StoryObj<typeof meta>;
 export const Add: Story = {};
 export const Edit: Story = { args: { task: storyTask } };
 export const ServerError: Story = {
-  tags: ["to-do-coverage"],
+  tags: ["!autodocs", "to-do-coverage"],
   args: {
     error: new ApiError("VALIDATION_ERROR", "Review the marked fields.", 422, {
       title: "This title is unavailable.",
@@ -80,6 +80,7 @@ export const ServerError: Story = {
     await expect(canvas.queryByText("This title is unavailable.")).not.toBeInTheDocument();
   },
 };
+export const ServerErrorState: Story = { args: ServerError.args };
 export const MobileDark: Story = {
   globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
 };

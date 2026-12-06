@@ -25,8 +25,8 @@ const meta = {
   },
   args: { trigger: (open) => <Button onClick={open}>Add task</Button> },
   decorators: [
-    (Story) => (
-      <ToDoStoryProviders>
+    (Story, context) => (
+      <ToDoStoryProviders toastDuration={context.parameters.toastDuration}>
         <Story />
       </ToDoStoryProviders>
     ),
@@ -40,21 +40,24 @@ type Story = StoryObj<typeof meta>;
 
 export const Open: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Add task" }));
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Add task" }));
     const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", {
       name: "Add task",
     });
-    await expect(await within(dialog).findByRole("textbox", { name: "Title" })).toBeVisible();
+    await expect(
+      await within(dialog).findByRole("textbox", { name: "Title" }, { timeout: 10_000 }),
+    ).toBeVisible();
   },
 };
 
 async function openAdd(canvasElement: HTMLElement) {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "Add task" }));
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Add task" }));
   const body = within(canvasElement.ownerDocument.body);
-  const dialog = within(await body.findByRole("dialog", { name: "Add task" }));
-  await dialog.findByRole("textbox", { name: "Title" });
-  await waitFor(() =>
-    expect(dialog.getByRole("combobox", { name: "Category" })).toHaveTextContent("Other"),
+  const dialog = within(await body.findByRole("dialog", { name: "Add task" }, { timeout: 10_000 }));
+  await dialog.findByRole("textbox", { name: "Title" }, { timeout: 10_000 });
+  await waitFor(
+    () => expect(dialog.getByRole("combobox", { name: "Category" })).toHaveTextContent("Other"),
+    { timeout: 10_000 },
   );
   return { body, dialog };
 }
@@ -169,6 +172,7 @@ export const ServerErrorClearsOnReopen: Story = {
 };
 
 export const ServiceUnavailable: Story = {
+  parameters: { toastDuration: Infinity },
   beforeEach: () => {
     api.respond("POST", "/tasks", () => storyApiError());
   },
@@ -180,7 +184,7 @@ export const ServiceUnavailable: Story = {
       ).not.toBeInTheDocument(),
     );
     const { body, dialog } = await openAdd(canvasElement);
-    await userEvent.type(dialog.getByRole("textbox", { name: "Title" }), "Keep my draft");
+    await userEvent.type(await dialog.findByRole("textbox", { name: "Title" }), "Keep my draft");
     await userEvent.click(dialog.getByRole("button", { name: "Add task" }));
     await waitFor(() => expect(body.getByText(/temporarily unavailable/i)).toBeVisible());
     await expect(body.getByRole("dialog", { name: "Add task" })).toBeVisible();

@@ -7,8 +7,8 @@ import { taskService } from "@/features/to-do/services/to-do.service";
 import { ApiError } from "@/shared/api/api-error";
 import { storyTask } from "../../fixtures/to-do/to-do-story-fixtures";
 
-// Relative API bases use an unreachable host; MSW rejects every unhandled request.
-const origin = new URL(API_BASE_URL, "http://minidesk.test.invalid").toString();
+// Keep even an absolute configured API base on an unreachable test host.
+const origin = `http://minidesk.test.invalid${new URL(API_BASE_URL, "http://minidesk.test.invalid").pathname}`;
 const server = setupServer();
 const previous = client.getConfig();
 const apiUrl = (path: string) => `${client.getConfig().baseUrl!.replace(/\/+$/, "")}${path}`;

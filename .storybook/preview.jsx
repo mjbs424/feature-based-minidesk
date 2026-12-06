@@ -1,7 +1,19 @@
 import "../src/styles/index.css";
 import { mswLoader } from "msw-storybook-addon/csf3";
-import { useGlobals } from "storybook/preview-api";
+import { getChannel, useGlobals } from "storybook/preview-api";
 import { ThemePreview } from "./ThemePreview";
+
+getChannel().on("playFunctionThrewException", (error) => {
+  document.body.dataset.storybookPlayStatus = "error";
+  document.body.dataset.storybookPlayError = error.message.split("\n")[0];
+});
+
+getChannel().on("storyFinished", ({ storyId, status }) => {
+  if (document.body.dataset.storybookPlayStatus !== "error") {
+    document.body.dataset.storybookPlayStatus = status;
+  }
+  document.body.dataset.storybookPlayComplete = storyId;
+});
 
 const preview = {
   tags: ["autodocs"],
@@ -18,9 +30,6 @@ const preview = {
   },
   initialGlobals: { theme: "light" },
   loaders: [mswLoader()],
-  afterEach(context) {
-    document.body.dataset.storybookPlayComplete = context.id;
-  },
   decorators: [
     (Story, context) => {
       const [, updateGlobals] = useGlobals();

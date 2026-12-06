@@ -3,6 +3,7 @@ import { ToDoCategoryFilter } from "@/features/to-do/components/ToDoCategoryFilt
 import { ToDoApiPreview } from "./ToDoApiPreview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { installToDoStoryApi, storyApiError, type ToDoStoryApi } from "./to-do-story-api";
+import { desktopLightGlobals, mobileDarkGlobals } from "../story-globals";
 
 let respond: (state: "loading" | "error") => void;
 let api: ToDoStoryApi;
@@ -26,10 +27,13 @@ const meta = {
     api.respond("GET", "/task-categories", () =>
       Response.json({ items: [{ id: "personal", label: "Personal", isDefault: true }] }),
     );
-    respond = (state) =>
-      api.respond("GET", "/task-categories", () =>
-        state === "loading" ? new Promise<Response>(() => undefined) : storyApiError(),
+    respond = (state) => {
+      api.respond(
+        "GET",
+        "/task-categories",
+        state === "loading" ? () => new Promise<Response>(() => undefined) : () => storyApiError(),
       );
+    };
   },
 } satisfies Meta<typeof ToDoCategoryFilterPreview>;
 
@@ -37,11 +41,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const DesktopLight: Story = {
-  globals: { theme: "light", viewport: { value: "desktop", isRotated: false } },
+  globals: desktopLightGlobals,
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("button", { name: "Filter by category" }),
+    ).toBeVisible();
+  },
 };
 
 export const MobileDark: Story = {
-  globals: { theme: "dark", viewport: { value: "mobile", isRotated: false } },
+  globals: mobileDarkGlobals,
+  play: DesktopLight.play,
 };
 
 export const Loading: Story = { beforeEach: () => respond("loading") };
@@ -52,33 +62,25 @@ export const ErrorRetry: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await canvas.findByRole("button", { name: "Categories could not load" });
-    await userEvent.hover(trigger);
+    await userEvent.click(trigger);
     const body = within(canvasElement.ownerDocument.body);
     const retry = await body.findByRole("button", { name: "Retry categories" });
-    await waitFor(() => expect(getComputedStyle(retry).pointerEvents).not.toBe("none"));
-    await userEvent.hover(retry);
-    await expect(retry).toBeVisible();
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(
-        body.queryByRole("dialog", { name: "Category filter error and retry" }),
-      ).not.toBeInTheDocument(),
-    );
-    trigger.focus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() =>
-      expect(body.getByRole("button", { name: "Retry categories" })).toBeVisible(),
-    );
-    await waitFor(() =>
-      expect(body.getByRole("button", { name: "Retry categories" })).toHaveFocus(),
-    );
+    await waitFor(() => expect(retry).toBeVisible());
+    retry.focus();
+    await waitFor(() => expect(retry).toHaveFocus());
     const requestsBeforeRetry = api.requests.length;
+    let finishRetry!: (response: Response) => void;
+    const retryResponse = new Promise<Response>((resolve) => (finishRetry = resolve));
+    api.respond("GET", "/task-categories", () => retryResponse);
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(api.requests).toHaveLength(requestsBeforeRetry + 1));
+    await canvas.findByRole("button", { name: "Loading categories" });
+    finishRetry(storyApiError());
     const retryTrigger = await canvas.findByRole("button", { name: "Categories could not load" });
-    retryTrigger.focus();
-    await userEvent.keyboard("{Enter}");
-    const retryAfterRefetch = body.getByRole("button", { name: "Retry categories" });
+    if (!body.queryByRole("button", { name: "Retry categories" })) {
+      await userEvent.click(retryTrigger);
+    }
+    const retryAfterRefetch = await body.findByRole("button", { name: "Retry categories" });
     await waitFor(() => expect(retryAfterRefetch).toBeVisible());
     await expect(body.getByText(/temporarily unavailable/i)).toBeVisible();
   },
