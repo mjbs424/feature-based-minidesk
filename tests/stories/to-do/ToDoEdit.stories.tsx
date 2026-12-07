@@ -20,6 +20,7 @@ const meta = {
     ),
   ],
   beforeEach: ({ msw }) => {
+    toast.dismiss();
     api = installToDoStoryApi(msw);
   },
 } satisfies Meta<typeof ToDoEdit>;

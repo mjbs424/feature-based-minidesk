@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Toaster } from "@/shared/ui/sonner";
 import { ToDoStoryRouter } from "./ToDoStoryRouter";
 
@@ -18,6 +19,13 @@ export function ToDoStoryProviders({
         defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
       }),
   );
+
+  useEffect(() => {
+    toast.dismiss();
+    return () => {
+      toast.dismiss();
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

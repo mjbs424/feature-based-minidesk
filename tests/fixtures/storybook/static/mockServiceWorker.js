@@ -16,6 +16,8 @@ const ACTIVE_CLIENTS_CACHE_NAME = `msw:active-clients:${self.registration.scope}
 const ACTIVE_CLIENTS_CACHE_KEY = '/__msw__/active-clients'
 
 const activeClientIds = new Set()
+// Reconcile messages received while reading the persisted set is unavailable.
+const pendingClientChanges = new Map()
 /**
  * @type {Map<string, Set<Promise<Response>>>}
  */
@@ -39,8 +41,15 @@ function ensureActiveClientIdsRestored() {
   if (activeClientIdsRestorePromise) return activeClientIdsRestorePromise
 
   activeClientIdsRestorePromise = restoreActiveClientIds()
-    .then(() => {
+    .then(async () => {
+      const needsStore = pendingClientChanges.size > 0 || isStoredActiveClientIdsOutdated
+      for (const [clientId, isActive] of pendingClientChanges) {
+        if (isActive) activeClientIds.add(clientId)
+        else activeClientIds.delete(clientId)
+      }
+      pendingClientChanges.clear()
       hasRestoredActiveClientIds = true
+      if (needsStore) await storeActiveClientIds()
     })
     .catch((error) => {
       console.error('[MSW] Failed to restore the active clients:', error)
@@ -53,8 +62,22 @@ function ensureActiveClientIdsRestored() {
 
 ensureActiveClientIdsRestored()
 
-addEventListener('install', function () {
-  self.skipWaiting()
+addEventListener('install', function (event) {
+  if (!self.registration.active) {
+    self.skipWaiting()
+    return
+  }
+
+  // Open previews still speak to the current worker; do not take them over.
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        if (clients.length === 0) return self.skipWaiting()
+      })
+      .catch((error) => {
+        console.error('[MSW] Failed to check open clients before replacement:', error)
+      }),
+  )
 })
 
 addEventListener('activate', function (event) {
@@ -102,6 +125,7 @@ async function processClientMessage(message, clientId, previousLifecycle) {
       break
     case 'MOCK_ACTIVATE':
       activeClientIds.add(clientId)
+      if (!hasRestoredActiveClientIds) pendingClientChanges.set(clientId, true)
       await storeActiveClientIds()
       notifyClient(client, {
         type: 'MOCKING_ENABLED',
@@ -116,6 +140,7 @@ async function deactivateClient(clientId, previousLifecycle) {
   await ensureActiveClientIdsRestored()
   await workerActivationPromise
   activeClientIds.delete(clientId)
+  if (!hasRestoredActiveClientIds) pendingClientChanges.set(clientId, false)
   await storeActiveClientIds()
 }
 
@@ -126,7 +151,11 @@ async function finishClosingClient(clientId) {
 
   await clientLifecyclePromise
   const allClients = await self.clients.matchAll({ type: 'window' })
-  if (activeClientIds.size === 0 && allClients.every((client) => client.id === clientId)) {
+  if (
+    hasRestoredActiveClientIds &&
+    activeClientIds.size === 0 &&
+    allClients.every((client) => client.id === clientId)
+  ) {
     await clearStoredActiveClientIds()
     await self.registration.unregister()
   }
@@ -217,6 +246,10 @@ async function readStoredActiveClientIds() {
  * and an earlier success cannot clear the flag of a later failure.
  */
 function storeActiveClientIds() {
+  if (!hasRestoredActiveClientIds) {
+    isStoredActiveClientIdsOutdated = true
+    return Promise.resolve()
+  }
   activeClientIdsStorePromise =
     activeClientIdsStorePromise.then(writeActiveClientIds)
   return activeClientIdsStorePromise
