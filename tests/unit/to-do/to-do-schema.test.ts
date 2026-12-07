@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { taskDraftSchema, toDoSearchSchema } from "@/features/to-do/schemas/to-do.schema";
+import { taskDraftSchema } from "@/features/to-do/schemas/to-do.schema";
+import { toDoSearchSchema } from "@/features/to-do/schemas/to-do-search";
 
 const valid = {
   title: "  Review tasks  ",
@@ -41,5 +42,11 @@ describe("To-do URL search contract", () => {
       categoryId: undefined,
     });
     expect(toDoSearchSchema.parse({ q: 42 }).q).toBe("42");
+    expect(toDoSearchSchema.parse({ q: true }).q).toBe("true");
+    expect(toDoSearchSchema.parse({ q: "x".repeat(161), categoryId: ["work"] })).toEqual({
+      view: undefined,
+      q: undefined,
+      categoryId: undefined,
+    });
   });
 });

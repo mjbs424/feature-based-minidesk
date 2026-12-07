@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { toDoSearchSchema } from "@/features/to-do/schemas/to-do.schema";
+import { toDoSearchSchema } from "@/features/to-do/schemas/to-do-search";
 
 const StoryContentContext = createContext<ReactNode>(null);
 
