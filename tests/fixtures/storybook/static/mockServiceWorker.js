@@ -32,13 +32,26 @@ let isStoredActiveClientIdsOutdated = false
 let activeClientIdsStorePromise = Promise.resolve()
 let clientLifecyclePromise = Promise.resolve()
 let workerActivationPromise = Promise.resolve()
-const activeClientIdsRestorePromise = restoreActiveClientIds()
-  .catch((error) => {
-    console.error('[MSW] Failed to restore the active clients:', error)
-  })
-  .finally(() => {
-    hasRestoredActiveClientIds = true
-  })
+let activeClientIdsRestorePromise
+
+function ensureActiveClientIdsRestored() {
+  if (hasRestoredActiveClientIds) return Promise.resolve()
+  if (activeClientIdsRestorePromise) return activeClientIdsRestorePromise
+
+  activeClientIdsRestorePromise = restoreActiveClientIds()
+    .then(() => {
+      hasRestoredActiveClientIds = true
+    })
+    .catch((error) => {
+      console.error('[MSW] Failed to restore the active clients:', error)
+    })
+    .finally(() => {
+      activeClientIdsRestorePromise = undefined
+    })
+  return activeClientIdsRestorePromise
+}
+
+ensureActiveClientIdsRestored()
 
 addEventListener('install', function () {
   self.skipWaiting()
@@ -70,7 +83,7 @@ addEventListener('message', function (event) {
 async function processClientMessage(message, clientId, previousLifecycle) {
   if (previousLifecycle) await previousLifecycle
   // Never mutate the active clients before they are restored.
-  await activeClientIdsRestorePromise
+  await ensureActiveClientIdsRestored()
 
   // A closing page may already be gone; only other messages need a live client.
   const client = await self.clients.get(clientId)
@@ -100,7 +113,7 @@ async function processClientMessage(message, clientId, previousLifecycle) {
 
 async function deactivateClient(clientId, previousLifecycle) {
   await previousLifecycle
-  await activeClientIdsRestorePromise
+  await ensureActiveClientIdsRestored()
   await workerActivationPromise
   activeClientIds.delete(clientId)
   await storeActiveClientIds()
@@ -137,7 +150,7 @@ addEventListener('fetch', function (event) {
   // before deciding whether to handle the request.
   if (!hasRestoredActiveClientIds) {
     event.respondWith(
-      activeClientIdsRestorePromise.then(() => {
+      ensureActiveClientIdsRestored().then(() => {
         if (activeClientIds.size === 0) {
           return fetch(event.request)
         }

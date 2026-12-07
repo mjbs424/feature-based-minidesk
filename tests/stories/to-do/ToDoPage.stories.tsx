@@ -75,6 +75,12 @@ const meta = {
       const input = (await request.json()) as TaskInput;
       const created: Task = {
         ...storyTask,
+        notes: null,
+        categoryId: "other",
+        dueDate: null,
+        startTime: null,
+        endTime: null,
+        isFocusPriority: false,
         ...input,
         id: crypto.randomUUID(),
         isCompleted: false,
