@@ -173,6 +173,7 @@ function CalendarDayButton({
         className,
       )}
       {...props}
+      aria-label={`${day.date.toLocaleString(locale?.code, { day: "numeric" })}, ${props["aria-label"] ?? day.date.toDateString()}`}
     />
   );
 }

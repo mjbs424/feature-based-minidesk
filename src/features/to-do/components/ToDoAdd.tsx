@@ -26,7 +26,6 @@ export function ToDoAdd({ trigger }: { trigger: (open: () => void) => ReactNode 
   const [open, setOpen] = useState(false);
 
   function show() {
-    if (isPending) return;
     setError(null);
     setOpen(true);
   }

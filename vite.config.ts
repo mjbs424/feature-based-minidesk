@@ -19,24 +19,47 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      reportsDirectory: "coverage/to-do",
-      include: [
-        "src/features/to-do/components/ToDoEdit.tsx",
-        "src/features/to-do/components/ToDoSection.tsx",
-        "src/features/to-do/components/ToDoRow.tsx",
-        "src/features/to-do/components/ToDoCategoryField.tsx",
-        "src/features/to-do/components/ToDoCategoryFilter.tsx",
-        "src/features/to-do/components/ToDoSearchFilter.tsx",
-      ],
+      reportsDirectory: "coverage/src",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.gen.ts", "src/shared/api/generated/**"],
     },
     projects: [
       {
         extends: true,
-        plugins: [
-          storybookTest({ configDir: ".storybook", tags: { include: ["to-do-coverage"] } }),
-        ],
         test: {
-          name: "to-do",
+          name: "unit",
+          include: ["tests/unit/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration-node",
+          include: ["tests/integration/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration-browser",
+          include: ["tests/integration/**/*.test.tsx"],
+          setupFiles: ["tests/tooling/stryker-browser-setup.ts"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({ launchOptions: { channel: browserChannel } }),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir: ".storybook" })],
+        test: {
+          name: "stories",
+          setupFiles: ["tests/tooling/stryker-browser-setup.ts"],
           fileParallelism: false,
           testTimeout: 15000,
           browser: {
@@ -52,22 +75,32 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  optimizeDeps: { include: ["react-dom/client"] },
   server: {
-    open: true,
-    proxy: { "/api": "http://127.0.0.1:3100" },
+    open: !process.env.CI && !process.env.PLAYWRIGHT_TEST,
+    proxy: { "/api": `http://127.0.0.1:${process.env.MINIDESK_API_PORT ?? 3100}` },
+  },
+  preview: {
+    proxy: { "/api": `http://127.0.0.1:${process.env.MINIDESK_API_PORT ?? 3100}` },
   },
   staged: {
-    "*": "vp check --fix",
+    "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}": "vp check --fix",
+    "*.{json,jsonc,yaml,yml,md,mdx,css,html,htm}": "vp check --fix",
   },
   fmt: {
     ignorePatterns: [
       "src/routes/routeTree.gen.ts",
       "src/shared/api/generated/**",
+      "tests/fixtures/storybook/static/mockServiceWorker.js",
       ".agents/skills/**",
     ],
   },
   lint: {
-    ignorePatterns: ["src/shared/api/generated/**", ".agents/skills/**"],
+    ignorePatterns: [
+      "src/shared/api/generated/**",
+      "tests/fixtures/storybook/static/mockServiceWorker.js",
+      ".agents/skills/**",
+    ],
     plugins: ["react", "typescript", "oxc"],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
@@ -155,7 +188,7 @@ export default defineConfig({
       routeFileIgnorePattern: "routeTree.gen.ts",
     }),
     react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    ...(process.env.NODE_ENV === "test" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
     ...(!process.env.CI && !process.env.VERCEL
       ? [

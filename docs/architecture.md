@@ -15,7 +15,6 @@ src/
       services/                 # API operations, query hooks, related types, and request state context
       schemas/                  # Feature validation schemas and inferred input types
       utils/                    # Small pure helpers and transformations
-      stories/                  # Feature Storybook stories and their fixtures/
   shared/
     api/                       # Generated HTTP client, SDK, and OpenAPI types
     ui/                        # Reusable UI primitives, including shadcn components
@@ -25,12 +24,15 @@ src/
     assets/                    # Shared static assets
   i18n/                        # Shared localization infrastructure, when needed
   styles/                      # Global styles and tokens
-tests/                         # Cross-feature and browser tests
+tests/                         # All tests, stories and test-only fixtures by type and owner
 public/                        # Assets copied unchanged by the build
 ```
 
-Keep unit and component tests next to the code they exercise. The `tests/`
-directory is for flows that span features or run in a browser.
+Keep all tests under `tests/<kind>/<owner>/`, where owner is `app`, `shared`,
+or a feature name. Use `unit`, `integration`, `stories`, `e2e`, `visual`,
+`a11y`, and `contracts` as needed. Test-only data belongs under
+`tests/fixtures/<owner>/`; split large feature suites into responsibility-based
+subfolders. Existing infrastructure script tests live under `tests/tooling/`.
 
 ## UI foundation
 
@@ -61,8 +63,8 @@ feature name in both its exported component name and filename (for example,
 `ToDoSection` in `ToDoSection.tsx`). Feature module filenames use the same
 feature name in kebab-case (for example, `to-do.hooks.ts` and
 `use-to-do-search-params.ts`); story filenames follow their component names.
-Give modules names that describe their role within the feature; keep tests
-beside the code they cover.
+Give modules names that describe their role within the feature; keep their
+tests under the corresponding owner in `tests/`.
 Create folders only when they contain real code. Cross-feature imports remain
 forbidden even if both features happen to use the same data shape.
 
@@ -73,9 +75,10 @@ validation schemas and schema-derived input types belong in
 `schemas/`; pure helpers with no single service owner belong in `utils/`, while
 request-specific mapping and error adaptation may stay beside the owning service.
 Do not use `utils/` as a general storage folder for unrelated modules.
-Keep feature-owned Storybook stories in that feature's `stories/` directory,
-with story-only mock data under `stories/fixtures/`. Runtime components stay in
-`components/`; shared UI stories may stay with their shared controls.
+Keep feature-owned Storybook stories in `tests/stories/<feature>/`, with
+story-only mock data in `tests/fixtures/<feature>/`. Runtime components stay
+in `src/features/<feature>/components/`; shared UI stories live in
+`tests/stories/shared/`.
 
 ## Route contract
 

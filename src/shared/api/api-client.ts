@@ -1,14 +1,10 @@
 import { client as generatedClient } from "./generated/client.gen";
 import type { Client as GeneratedClient, RequestOptions, RequestResult } from "./generated/client";
 import { normalizeApiError } from "./api-error";
-
-const apiBaseUrl =
-  typeof window === "undefined"
-    ? undefined
-    : import.meta.env.VITE_API_BASE_URL || window.location.origin;
+import { API_BASE_URL } from "./api-config";
 
 generatedClient.setConfig({
-  ...(apiBaseUrl ? { baseUrl: apiBaseUrl } : {}),
+  ...(typeof window === "undefined" ? {} : { baseUrl: API_BASE_URL }),
   responseStyle: "data",
   throwOnError: true,
 });

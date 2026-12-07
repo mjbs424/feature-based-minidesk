@@ -1,8 +1,22 @@
 import "../src/styles/index.css";
-import { useGlobals } from "storybook/preview-api";
+import { mswLoader } from "msw-storybook-addon/csf3";
+import { getChannel, useGlobals } from "storybook/preview-api";
 import { ThemePreview } from "./ThemePreview";
 
+getChannel().on("playFunctionThrewException", (error) => {
+  document.body.dataset.storybookPlayStatus = "error";
+  document.body.dataset.storybookPlayError = error.message.split("\n")[0];
+});
+
+getChannel().on("storyFinished", ({ storyId, status }) => {
+  if (document.body.dataset.storybookPlayStatus !== "error") {
+    document.body.dataset.storybookPlayStatus = status;
+  }
+  document.body.dataset.storybookPlayComplete = storyId;
+});
+
 const preview = {
+  tags: ["autodocs"],
   globalTypes: {
     theme: {
       description: "Color theme",
@@ -15,6 +29,7 @@ const preview = {
     },
   },
   initialGlobals: { theme: "light" },
+  loaders: [mswLoader()],
   decorators: [
     (Story, context) => {
       const [, updateGlobals] = useGlobals();

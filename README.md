@@ -4,7 +4,7 @@ MiniDesk is a small React and TypeScript project with four pages: To-do, Expense
 
 > **Important: demo backend only.** We put a small backend in this repository solely to give the frontend real feature data. It was built quickly for MiniDesk, with limited engineering effort, and is not a permanent backend architecture or a best-practice example to copy into other projects. Do not use this implementation as a template for production or other projects. Top-level `api/`, `server/`, and the backend-specific scripts in `scripts/` are backend-only; frontend feature code belongs under `src/` and must treat the API as an external HTTP service. See [backend operation](docs/backend.md) only when running or deploying this demo service. Frontend features use the [OpenAPI contract](openapi/minidesk.v1.json).
 
-The application foundation uses Vite+, React Compiler, Tailwind CSS 4, and shadcn/ui theme tokens. Storybook documents shared UI variants; feature components will be added when features need them.
+The application foundation uses Vite+, React Compiler, Tailwind CSS 4, and shadcn/ui theme tokens. Storybook documents current shared, app, and feature components.
 
 ## Why this repository exists
 
@@ -15,6 +15,33 @@ The choices below record what this repository actually runs and where. They are 
 ## Get started
 
 Follow the [setup guide](docs/agent-tooling-setup.md) to install the app, commit checks, and optional agent tools. For everyday commands and checks, use [development.md](docs/development.md); for task-specific agent tools, use [agent-tooling.md](docs/agent-tooling.md).
+
+## Explore and run frontend tests
+
+Install dependencies with `pnpm install`. Browser tests also require `pnpm exec playwright install chromium firefox webkit`; on Linux use `--with-deps`. Test files and stories live under `tests/<layer>/<feature-or-shared-or-app>/`. The [testing specification](specs/002-frontend-testing/spec.md) and [verification record](specs/002-frontend-testing/verification.md) describe scope and measured coverage.
+
+| Command                       | What opens or runs                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run storybook`          | Storybook at `http://localhost:6106`; To-do stories intercept API requests with MSW. For the Add task slice open **To-do → Add task** and its Docs, Interactions, and Accessibility panels. |
+| `pnpm run test:stories`       | All Storybook interaction and automated accessibility checks in a browser.                                                                                                                  |
+| `pnpm run test:unit`          | Pure logic and schema checks.                                                                                                                                                               |
+| `pnpm run test:integration`   | Provider/DOM and MSW-backed service checks.                                                                                                                                                 |
+| `pnpm run test:coverage`      | Combined source coverage; open `coverage/src/index.html` for annotated lines and branches.                                                                                                  |
+| `pnpm test`                   | Node tests for build, deployment and tooling scripts.                                                                                                                                       |
+| `pnpm run test:e2e:ui`        | Playwright UI Mode for real API journeys and route accessibility.                                                                                                                           |
+| `pnpm run test:e2e`           | Headless Chromium, Firefox and WebKit real API tests.                                                                                                                                       |
+| `pnpm run test:visual`        | Compare Storybook images against checked-in Chromium/Windows baselines.                                                                                                                     |
+| `pnpm run test:visual:ui`     | Inspect all visual comparisons in Playwright UI Mode.                                                                                                                                       |
+| `pnpm run test:visual:update` | Generate new baselines; inspect every image diff before keeping it.                                                                                                                         |
+| `pnpm run test:mutation`      | Run Stryker against handwritten source with all unit, integration and story tests; open `reports/mutation/index.html`.                                                                      |
+| `pnpm run test:e2e:report`    | Open the HTML report after a Playwright run; failed tests retain traces and screenshots in `test-results/`.                                                                                 |
+
+E2E runs against a local `minidesk_test` database, starts the local API and frontend, and never targets Preview or production. The setup migrates and clears MiniDesk tables and refuses non-local hosts or another database name. Visual tests run Storybook independently of the database. Windows Chromium is the baseline environment for image comparisons.
+
+All permanent commands run their entire test layer. The Add task tests remain under `tests/stories/to-do/`, `tests/e2e/to-do/`, and `tests/visual/to-do/` for interactive inspection. Global source coverage is below the planned 100% gate; mutation scoring is currently reported without a global pass threshold while remaining feature slices are developed.
+
+The `test:e2e*` scripts start and stop their own disposable database in a unique `.local-tools/e2e-postgres-*` directory and select free local ports for the database, API, and frontend. No `.env.e2e.local` is needed for those scripts. A direct `pnpm exec playwright test` run instead needs a local `DATABASE_URL` for `minidesk_test` (used by CI's PostgreSQL service). Use `pnpm run test:e2e:report` for the most recent E2E HTML report and `pnpm exec playwright show-trace <trace.zip>` for a failed journey.
+For `pnpm run test:e2e:ui`, keep its terminal open and visit the local URL printed after `Listening on`. Close the terminal with Ctrl+C when finished.
 
 ## Tool decisions
 

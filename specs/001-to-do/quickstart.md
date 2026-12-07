@@ -4,9 +4,9 @@
 
 Follow [backend setup](../../docs/backend.md) for PostgreSQL, environment values,
 migration and API startup. Follow [development](../../docs/development.md) for
-frontend and check commands. Set `VITE_API_BASE_URL=/api/minidesk/v1` in the
-frontend environment before starting/building; Vite environment changes require
-a restart or rebuild.
+frontend and check commands. The frontend uses the shared API base URL by
+default; set `VITE_API_BASE_URL` only when overriding it. Vite environment
+changes require a restart or rebuild.
 
 Use disposable local/test data for writes. Public Preview and production checks
 remain read-only. An ephemeral browser-test database/runner is future work, not
